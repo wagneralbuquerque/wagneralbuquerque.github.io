@@ -3,107 +3,100 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="data:," />
     <title>Treino de Percepção Musical</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
     <style>
       :root {
-        --bg: #f2f2f7;
-        --surface: #ffffff;
-        --surface-2: #e9e9f2;
-        --ink: #1b1b28;
-        --ink-soft: #5a5a6e;
-        --line: #d9d9e6;
-        --accent: #6d28d9;
-        --accent-ink: #ffffff;
-        --accent-soft: #ede9fe;
-        --amber: #d97706;
-        --amber-soft: #fef3c7;
-        --good: #15803d;
-        --good-soft: #dcfce7;
-        --bad: #dc2626;
-        --bad-soft: #fee2e2;
-        --radius: 16px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #10101a;
-          --surface: #1c1c2b;
-          --surface-2: #262638;
-          --ink: #f1f1f8;
-          --ink-soft: #a5a5bb;
-          --line: #34344a;
-          --accent: #a78bfa;
-          --accent-ink: #1c1033;
-          --accent-soft: #2e2450;
-          --amber: #fbbf24;
-          --amber-soft: #3d2f07;
-          --good: #4ade80;
-          --good-soft: #123524;
-          --bad: #f87171;
-          --bad-soft: #3d1515;
-        }
+        color-scheme: dark;
+        --bg: #000000;
+        --panel: #0a0a0a;
+        --panel-2: #111111;
+        --ink: #ededed;
+        --muted: #8b8b8b;
+        --line: #262626;
+        --green: #22c55e;
+        --green-dark: #16a34a;
+        --green-dim: #14261a;
+        --accent-soft: #0c1a10;
+        --bad: #f08a80;
+        --bad-line: #5a2b26;
+        --bad-bg: #180d0b;
+        --radius: 8px;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
-        font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background: var(--bg);
         color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
         padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
-      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 8px; }
-      h1 { font-size: 1.45rem; margin: 4px 0 2px; font-weight: 800; letter-spacing: -0.01em; }
-      .lede { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.98rem; }
-      h2 { font-size: 1.12rem; margin: 0 0 4px; font-weight: 700; }
-      .sub { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 14px; }
+      main { max-width: 760px; margin: 0 auto; padding: 20px 16px 8px; }
+      h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 4px; }
+      .lede { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; }
+      h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+      .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 14px; }
       section[hidden] { display: none; }
 
       /* ---------- Tom bar ---------- */
       .tombar {
-        background: var(--surface);
+        background: var(--panel);
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        padding: 14px;
-        margin-bottom: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
       }
-      .tombar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 150px; }
-      .field label { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+      .tombar-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
+      .field { display: flex; flex-direction: column; flex: 1 1 150px; }
+      .field label, .ctl label {
+        display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
+      }
+      .ctl label output { color: var(--ink); font-weight: 600; font-family: var(--mono); letter-spacing: 0; }
       select {
-        font: inherit; font-weight: 600; color: var(--ink);
-        background: var(--surface-2); border: 1px solid var(--line);
-        border-radius: 12px; padding: 10px 12px; min-height: 48px; width: 100%;
+        font: inherit; font-weight: 500; color: var(--ink);
+        background: #000; border: 1px solid var(--green);
+        border-radius: 6px; padding: 8px 10px; min-height: 48px; width: 100%;
+        outline: none;
       }
-      .seg { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+      select:focus-visible { box-shadow: 0 0 0 1px var(--green); }
+      .seg { display: flex; border: 1px solid var(--green); border-radius: 6px; overflow: hidden; background: #000; }
       .seg button {
-        flex: 1; border: 0; background: transparent; color: var(--ink-soft);
-        font: inherit; font-weight: 600; border-radius: 9px; padding: 8px 10px;
-        min-height: 40px; cursor: pointer; white-space: nowrap;
+        flex: 1; border: 0; border-right: 1px solid #1e3a28; background: transparent; color: var(--ink);
+        font: inherit; font-weight: 500; font-size: 0.9rem; padding: 8px 10px;
+        min-height: 44px; cursor: pointer; white-space: nowrap;
       }
-      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-      .tom-now { margin-top: 10px; font-size: 0.92rem; color: var(--ink-soft); }
-      .tom-now strong { color: var(--ink); }
+      .seg button:last-child { border-right: 0; }
+      .seg button[aria-pressed="true"] { background: var(--green); color: #000; font-weight: 600; }
+      .tom-now { margin: 12px 0 0; font-size: 0.9rem; color: var(--muted); }
+      .tom-now strong { color: var(--ink); font-weight: 600; }
 
       /* ---------- Cards & generic ---------- */
-      .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
       .btn {
-        font: inherit; font-weight: 700; border-radius: 12px; border: 1px solid var(--line);
-        background: var(--surface-2); color: var(--ink); padding: 10px 16px; min-height: 48px;
+        font: inherit; font-weight: 500; border-radius: 6px; border: 1px solid var(--green);
+        background: transparent; color: var(--ink); padding: 10px 16px; min-height: 48px;
         cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       }
-      .btn:active { transform: scale(0.98); }
-      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-      .btn.big { width: 100%; min-height: 56px; font-size: 1.08rem; }
-      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btn:hover { background: var(--green-dim); }
+      .btn.primary { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+      .btn.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+      .btn:disabled { opacity: 0.4; cursor: default; }
+      .btn:disabled:hover { background: transparent; }
+      .btn.primary:disabled:hover { background: var(--green); border-color: var(--green); }
       .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
       .btnrow .btn { flex: 1 1 auto; }
 
@@ -112,108 +105,105 @@
       @media (min-width: 560px) { .deg-grid { grid-template-columns: repeat(4, 1fr); } }
       .pad {
         border: 1px solid var(--line); border-radius: var(--radius);
-        background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+        background: var(--panel); overflow: hidden; display: flex; flex-direction: column;
       }
-      .pad.tonic { border-color: var(--amber); background: var(--amber-soft); }
+      .pad.tonic { border-color: var(--green); background: var(--green-dim); }
       .pad-main {
         border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer;
-        padding: 14px 12px 8px; text-align: left; flex: 1; min-height: 76px;
+        padding: 14px 12px 10px; text-align: left; flex: 1; min-height: 76px;
       }
-      .pad-main .roman { font-size: 1.5rem; font-weight: 800; display: block; line-height: 1.1; }
-      .pad-main .chordname { display: block; font-weight: 600; margin-top: 2px; }
-      .pad-main .qual { display: block; color: var(--ink-soft); font-size: 0.85rem; }
+      .pad-main .roman { font-family: var(--mono); font-size: 1.4rem; font-weight: 600; display: block; line-height: 1.1; }
+      .pad-main .chordname { display: block; font-weight: 600; margin-top: 3px; }
+      .pad-main .qual { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 1px; }
       .pad-note {
-        border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--accent);
-        font: inherit; font-weight: 600; font-size: 0.9rem; padding: 8px 12px; min-height: 40px;
+        border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--green);
+        font: inherit; font-weight: 500; font-size: 0.9rem; padding: 8px 12px; min-height: 40px;
         cursor: pointer; text-align: left;
       }
-      .pad.playing, .chip.playing { outline: 3px solid var(--accent); outline-offset: -1px; }
+      .pad.playing, .chip.playing, .int-btn.playing { outline: 2px solid var(--green); outline-offset: -2px; }
 
       /* ---------- Progressões ---------- */
       .prog-seq { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; margin-bottom: 6px; }
       .chip {
         display: inline-flex; align-items: center; gap: 8px;
-        background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink);
-        border-radius: 12px; padding: 8px 8px 8px 14px; font-weight: 700; min-height: 48px;
+        background: var(--accent-soft); border: 1px solid var(--green); color: var(--ink);
+        border-radius: 6px; padding: 8px 8px 8px 14px; font-weight: 600; min-height: 48px;
       }
-      .chip small { font-weight: 500; color: var(--ink-soft); }
+      .chip small { font-weight: 400; color: var(--muted); }
       .chip button {
-        border: 0; background: transparent; color: var(--ink-soft); font-size: 1.15rem; line-height: 1;
-        width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+        border: 0; background: transparent; color: var(--muted); font-size: 1.15rem; line-height: 1;
+        width: 36px; height: 36px; border-radius: 6px; cursor: pointer;
       }
-      .empty-hint { color: var(--ink-soft); font-size: 0.95rem; }
+      .empty-hint { color: var(--muted); font-size: 0.95rem; }
       .add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
       @media (max-width: 420px) { .add-grid { grid-template-columns: repeat(3, 1fr); } }
       .add-btn {
-        font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2);
-        color: var(--ink); border-radius: 12px; padding: 8px 4px; min-height: 56px; font-weight: 700;
+        font: inherit; cursor: pointer; border: 1px solid var(--green); background: transparent;
+        color: var(--ink); border-radius: 6px; padding: 8px 4px; min-height: 56px; font-weight: 600;
       }
-      .add-btn small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.78rem; }
+      .add-btn:hover { background: var(--green-dim); }
+      .add-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; }
       .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
-      .preset-row .btn { min-height: 44px; font-weight: 600; }
-      .ctl-grid { display: grid; gap: 14px; }
+      .preset-row .btn { min-height: 44px; }
+      .ctl-grid { display: grid; gap: 16px; }
       @media (min-width: 560px) { .ctl-grid { grid-template-columns: 1fr 1fr; } }
-      .ctl label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
-      .ctl output { color: var(--ink); font-weight: 700; }
-      input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--accent); }
+      input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--green); }
 
       /* ---------- Intervalos ---------- */
       .int-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
       @media (max-width: 420px) { .int-grid { grid-template-columns: repeat(2, 1fr); } }
       .int-btn {
-        font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface);
-        color: var(--ink); border-radius: 12px; padding: 10px 6px; min-height: 60px; font-weight: 700;
+        font: inherit; cursor: pointer; border: 1px solid var(--green); background: var(--panel);
+        color: var(--ink); border-radius: 6px; padding: 10px 6px; min-height: 60px; font-weight: 600;
       }
-      .int-btn small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.8rem; }
-      .int-btn.playing { outline: 3px solid var(--accent); outline-offset: -1px; }
+      .int-btn:hover { background: var(--green-dim); }
+      .int-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
 
       /* ---------- Jogo ---------- */
       .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-      .stat { background: var(--surface-2); border-radius: 12px; padding: 10px 6px; text-align: center; }
-      .stat b { display: block; font-size: 1.3rem; line-height: 1.15; }
-      .stat span { font-size: 0.75rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+      .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 6px; text-align: center; }
+      .stat b { display: block; font-family: var(--mono); font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
+      .stat span { font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
       .feedback {
-        border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 14px;
-        background: var(--surface-2); min-height: 52px; display: flex; align-items: center;
+        border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-weight: 500; margin-bottom: 14px;
+        background: var(--panel-2); min-height: 52px; display: flex; align-items: center; line-height: 1.45;
       }
-      .feedback.good { background: var(--good-soft); color: var(--good); }
-      .feedback.bad { background: var(--bad-soft); color: var(--bad); }
+      .feedback.good { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+      .feedback.bad { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
       .guess-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
       @media (max-width: 420px) { .guess-grid { grid-template-columns: repeat(3, 1fr); } }
       .guess-btn {
-        font: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--surface);
-        color: var(--ink); border-radius: 14px; min-height: 68px; padding: 6px 2px;
+        font: inherit; cursor: pointer; border: 1px solid var(--green); background: var(--panel);
+        color: var(--ink); border-radius: var(--radius); min-height: 68px; padding: 6px 2px;
       }
-      .guess-btn .num { font-size: 1.6rem; font-weight: 800; display: block; line-height: 1.1; }
-      .guess-btn .rom { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
-      .guess-btn.wrong { border-color: var(--bad); background: var(--bad-soft); opacity: 0.55; }
-      .guess-btn.right { border-color: var(--good); background: var(--good-soft); }
+      .guess-btn .num { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; display: block; line-height: 1.1; }
+      .guess-btn .rom { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+      .guess-btn.wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad); opacity: 0.55; }
+      .guess-btn.right { background: var(--green); border-color: var(--green); color: #000; }
+      .guess-btn.right .rom { color: #052e12; }
       .guess-btn:disabled { cursor: default; }
       .qual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-      .qual-grid .guess-btn { min-height: 76px; font-size: 1.25rem; font-weight: 800; }
+      .qual-grid .guess-btn { min-height: 76px; font-size: 1.2rem; font-weight: 600; }
       @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
       .shake { animation: shake 0.25s ease 2; }
-      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } .btn:active { transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 
       /* ---------- Bottom nav ---------- */
       nav.tabbar {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-        background: var(--surface); border-top: 1px solid var(--line);
+        background: #000; border-top: 1px solid var(--line);
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
       .tabbar button {
-        border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600;
-        font-size: 0.82rem; padding: 10px 2px 12px; min-height: 58px; cursor: pointer;
-        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500;
+        font-size: 0.88rem; padding: 14px 2px; min-height: 56px; cursor: pointer;
       }
-      .tabbar button .ic { font-size: 1.25rem; line-height: 1; }
-      .tabbar button[aria-pressed="true"] { color: var(--accent); }
+      .tabbar button[aria-pressed="true"] { color: var(--green); font-weight: 600; box-shadow: inset 0 2px 0 var(--green); }
     </style>
   </head>
   <body>
     <main>
-      <a href="../" style="display:inline-block; margin-bottom:12px; color:var(--accent); font-weight:700;">← Todas as ferramentas</a>
       <h1>Treino de Percepção Musical</h1>
       <p class="lede">Treine o ouvido no celular: graus da escala, progressões, intervalos e um jogo de adivinhar o grau.</p>
 
@@ -315,7 +305,7 @@
           </div>
           <div class="int-grid" id="intGrid"></div>
           <div class="btnrow" style="margin-top:14px">
-            <button type="button" class="btn primary" id="intRandomBtn">🎲 Intervalo surpresa</button>
+            <button type="button" class="btn primary" id="intRandomBtn">Intervalo surpresa</button>
           </div>
           <p class="sub" id="intReveal" style="margin:12px 0 0" aria-live="polite"></p>
         </div>
@@ -324,13 +314,13 @@
       <!-- ============ ABA JOGO ============ -->
       <section id="tab-jogo" hidden>
         <h2>Jogo: qual é o grau?</h2>
-        <p class="sub">O app toca a tônica e, em seguida, uma nota da escala. Toque no número do grau que você ouviu. A resposta só aparece depois do seu toque.</p>
+        <p class="sub">O som toca sozinho: primeiro a tônica, depois uma nota da escala. Toque no número do grau que você ouviu — certo ou errado, o próximo som vem em seguida, sem precisar apertar botão.</p>
 
         <div class="card">
           <div class="stats">
             <div class="stat"><b id="stScore">0</b><span>Pontos</span></div>
             <div class="stat"><b id="stHits">0/0</b><span>Acertos</span></div>
-            <div class="stat"><b id="stTries">0</b><span>Tentativas</span></div>
+            <div class="stat"><b id="stTries">0</b><span>Rodadas</span></div>
             <div class="stat"><b id="stStreak">0</b><span>Sequência</span></div>
           </div>
           <div class="ctl" style="margin-bottom:14px">
@@ -340,36 +330,34 @@
               <button type="button" data-diff="7" aria-pressed="false">Graus 1 a 7</button>
             </div>
           </div>
-          <div class="feedback" id="gameFeedback" aria-live="polite">Aperte “Novo som” para começar. A tônica toca primeiro, depois a nota misteriosa.</div>
+          <div class="feedback" id="gameFeedback" aria-live="polite">O jogo começa sozinho ao entrar nesta aba: toca a tônica e uma nota misteriosa, e depois da sua resposta o próximo som já vem.</div>
           <div class="guess-grid" id="guessGrid"></div>
           <div class="btnrow">
-            <button type="button" class="btn primary" id="gameNewBtn">🔊 Novo som</button>
+            <button type="button" class="btn primary" id="gameToggleBtn">▶ Iniciar jogo</button>
             <button type="button" class="btn" id="gameReplayBtn" disabled>↻ Ouvir de novo</button>
             <button type="button" class="btn" id="gameTonicBtn">Ouvir a tônica</button>
           </div>
           <div class="btnrow" style="margin-top:10px">
-            <button type="button" class="btn primary" id="gameNextBtn" hidden>Próximo som →</button>
             <button type="button" class="btn" id="gameResetBtn">Zerar placar</button>
           </div>
         </div>
 
         <h2 style="margin-top:20px">Jogo: maior ou menor?</h2>
-        <p class="sub">Um acorde toca a partir da tônica. Ele é maior ou menor? Treina a percepção da qualidade do acorde.</p>
+        <p class="sub">Um acorde toca a partir da tônica, um atrás do outro. Ele é maior ou menor? Treina a percepção da qualidade do acorde.</p>
         <div class="card">
           <div class="stats" style="grid-template-columns:repeat(3,1fr)">
             <div class="stat"><b id="qScore">0</b><span>Pontos</span></div>
             <div class="stat"><b id="qHits">0/0</b><span>Acertos</span></div>
             <div class="stat"><b id="qStreak">0</b><span>Sequência</span></div>
           </div>
-          <div class="feedback" id="qFeedback" aria-live="polite">Aperte “Novo acorde” para começar.</div>
+          <div class="feedback" id="qFeedback" aria-live="polite">Toque em “Iniciar jogo”: um acorde toca, você responde, e o próximo já vem em seguida.</div>
           <div class="qual-grid">
-            <button type="button" class="guess-btn" id="qBtnMaior">Maior</button>
-            <button type="button" class="guess-btn" id="qBtnMenor">Menor</button>
+            <button type="button" class="guess-btn" id="qBtnMaior" disabled>Maior</button>
+            <button type="button" class="guess-btn" id="qBtnMenor" disabled>Menor</button>
           </div>
           <div class="btnrow">
-            <button type="button" class="btn primary" id="qNewBtn">🔊 Novo acorde</button>
+            <button type="button" class="btn primary" id="qToggleBtn">▶ Iniciar jogo</button>
             <button type="button" class="btn" id="qReplayBtn" disabled>↻ Ouvir de novo</button>
-            <button type="button" class="btn primary" id="qNextBtn" hidden>Próximo →</button>
           </div>
         </div>
       </section>
@@ -377,10 +365,10 @@
 
     <nav class="tabbar" aria-label="Ferramentas">
       <div class="tabbar-inner">
-        <button type="button" data-tab="graus" aria-pressed="true"><span class="ic">🎼</span>Graus</button>
-        <button type="button" data-tab="progressoes" aria-pressed="false"><span class="ic">▶️</span>Progressões</button>
-        <button type="button" data-tab="intervalos" aria-pressed="false"><span class="ic">↕️</span>Intervalos</button>
-        <button type="button" data-tab="jogo" aria-pressed="false"><span class="ic">🎮</span>Jogo</button>
+        <button type="button" data-tab="graus" aria-pressed="true">Graus</button>
+        <button type="button" data-tab="progressoes" aria-pressed="false">Progressões</button>
+        <button type="button" data-tab="intervalos" aria-pressed="false">Intervalos</button>
+        <button type="button" data-tab="jogo" aria-pressed="false">Jogo</button>
       </div>
     </nav>
 
@@ -718,16 +706,16 @@
         }, 1600);
       });
 
-      /* ================= Jogo: qual é o grau? ================= */
+      /* ================= Jogo: qual é o grau? (fluxo contínuo) ================= */
       var game = {
-        active: false, target: -1, triesThisRound: 0,
-        score: 0, roundsDone: 0, roundsRight: 0, totalTries: 0, streak: 0, diff: 5
+        running: false, awaiting: false, target: -1, timer: null,
+        score: 0, roundsDone: 0, roundsRight: 0, streak: 0, diff: 5
       };
-      var guessGrid = $("guessGrid"), gameFeedback = $("gameFeedback");
+      var guessGrid = $("guessGrid"), gameFeedback = $("gameFeedback"), gameToggleBtn = $("gameToggleBtn");
       $("diffSeg").addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         game.diff = parseInt(b.dataset.diff, 10); setSeg($("diffSeg"), b);
-        renderGuessButtons();
+        if (game.running) nextRound(); else renderGuessButtons();
       });
       function renderGuessButtons() {
         guessGrid.innerHTML = "";
@@ -736,6 +724,7 @@
             var d = degree(i);
             var b = document.createElement("button");
             b.type = "button"; b.className = "guess-btn"; b.dataset.deg = i;
+            b.disabled = !game.awaiting;
             b.innerHTML = '<span class="num">' + d.num + '</span><span class="rom">' + d.roman + "</span>";
             b.addEventListener("click", function () { guessDegree(i, b); });
             guessGrid.appendChild(b);
@@ -748,142 +737,188 @@
         playTone(tonicMidi(), t, 0.85);
         playTone(degree(game.target).rootMidi, t + 0.75, 1.5);
       }
-      function newRound() {
-        game.target = Math.floor(Math.random() * game.diff);
-        game.triesThisRound = 0;
-        game.active = true;
+      function setGameToggle() {
+        gameToggleBtn.textContent = game.running ? "⏹ Parar" : "▶ Iniciar jogo";
+        $("gameReplayBtn").disabled = !(game.running && game.target >= 0);
+      }
+      function nextRound() {
+        if (!game.running) return;
+        if (game.timer) { clearTimeout(game.timer); game.timer = null; }
+        var prev = game.target;
+        do { game.target = Math.floor(Math.random() * game.diff); }
+        while (game.diff > 1 && game.target === prev);
+        game.awaiting = true;
         renderGuessButtons();
         gameFeedback.className = "feedback";
         gameFeedback.textContent = "Ouvindo " + TONIC_LABEL[state.tonic] + " " + scale().label +
           ": tônica primeiro, depois a nota misteriosa. Que grau é?";
-        $("gameReplayBtn").disabled = false;
-        $("gameNextBtn").hidden = true;
+        setGameToggle();
         playGameSound();
+      }
+      function startGame() {
+        if (game.running) return;
+        game.running = true;
+        nextRound();
+      }
+      function stopGame(msg) {
+        game.running = false; game.awaiting = false;
+        if (game.timer) { clearTimeout(game.timer); game.timer = null; }
+        renderGuessButtons();
+        setGameToggle();
+        if (msg) {
+          gameFeedback.className = "feedback";
+          gameFeedback.textContent = msg;
+        }
       }
       function updateGameStats() {
         $("stScore").textContent = game.score;
         $("stHits").textContent = game.roundsRight + "/" + game.roundsDone;
-        $("stTries").textContent = game.totalTries;
+        $("stTries").textContent = game.roundsDone;
         $("stStreak").textContent = game.streak;
       }
       function guessDegree(i, btn) {
-        if (!game.active) {
-          gameFeedback.className = "feedback bad";
-          gameFeedback.textContent = "Aperte “Novo som” para começar a rodada.";
-          return;
-        }
-        game.totalTries++;
+        if (!game.running || !game.awaiting) return;
+        game.awaiting = false;
+        game.roundsDone++;
+        var d = degree(game.target);
+        var buttons = guessGrid.querySelectorAll("button");
+        buttons.forEach(function (x) { x.disabled = true; });
         if (i === game.target) {
-          var pts = game.triesThisRound === 0 ? 100 : game.triesThisRound === 1 ? 60 : 30;
-          game.score += pts;
-          game.roundsDone++; game.roundsRight++; game.streak++;
-          game.active = false;
+          game.score += 100; game.roundsRight++; game.streak++;
           btn.classList.add("right");
-          guessGrid.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
-          var d = degree(game.target);
           gameFeedback.className = "feedback good";
           gameFeedback.textContent = "Isso! Era o grau " + d.num + " (" + d.roman + ") — nota " +
-            d.rootName + ", acorde " + d.chordFull + ". +" + pts + " pontos.";
-          $("gameNextBtn").hidden = false;
-          playChordAt(d.notes, now(), 1.4);
+            d.rootName + ", acorde " + d.chordFull + ". +100 pontos. Próximo som já vem…";
+          playChordAt(d.notes, now(), 1.2);
         } else {
-          game.triesThisRound++;
           game.streak = 0;
           btn.classList.add("wrong", "shake");
-          btn.disabled = true;
+          if (buttons[game.target]) buttons[game.target].classList.add("right");
           setTimeout(function () { btn.classList.remove("shake"); }, 550);
           gameFeedback.className = "feedback bad";
-          gameFeedback.textContent = "Não é o grau " + (i + 1) + ". Ouve de novo e tenta outra vez!";
+          gameFeedback.textContent = "Era o grau " + d.num + " (" + d.roman + "), nota " + d.rootName +
+            " — você tocou no grau " + (i + 1) + ". Próximo som já vem…";
         }
         updateGameStats();
+        game.timer = setTimeout(nextRound, 1700);
       }
-      $("gameNewBtn").addEventListener("click", newRound);
-      $("gameNextBtn").addEventListener("click", newRound);
+      gameToggleBtn.addEventListener("click", function () {
+        if (game.running) stopGame("Jogo parado. Toque em “Iniciar jogo” para voltar a jogar — o placar continua.");
+        else startGame();
+      });
       $("gameReplayBtn").addEventListener("click", function () { if (game.target >= 0) playGameSound(); });
       $("gameTonicBtn").addEventListener("click", function () {
         ensureAudio();
         playChordAt(degree(0).notes, now(), 1.5);
       });
       $("gameResetBtn").addEventListener("click", function () {
-        game.score = 0; game.roundsDone = 0; game.roundsRight = 0;
-        game.totalTries = 0; game.streak = 0; game.active = false; game.target = -1;
-        renderGuessButtons();
-        $("gameReplayBtn").disabled = true;
-        $("gameNextBtn").hidden = true;
-        gameFeedback.className = "feedback";
-        gameFeedback.textContent = "Placar zerado. Aperte “Novo som” para começar.";
+        game.score = 0; game.roundsDone = 0; game.roundsRight = 0; game.streak = 0;
         updateGameStats();
+        if (!game.running) {
+          game.target = -1;
+          renderGuessButtons();
+          setGameToggle();
+          gameFeedback.className = "feedback";
+          gameFeedback.textContent = "Placar zerado. Toque em “Iniciar jogo” para começar.";
+        }
       });
 
-      /* ================= Jogo: maior ou menor? ================= */
-      var q = { active: false, target: null, score: 0, done: 0, right: 0, streak: 0 };
-      var qFeedback = $("qFeedback");
+      /* ================= Jogo: maior ou menor? (fluxo contínuo) ================= */
+      var q = { running: false, awaiting: false, target: null, timer: null, score: 0, done: 0, right: 0, streak: 0 };
+      var qFeedback = $("qFeedback"), qToggleBtn = $("qToggleBtn");
       function playQChord() {
         ensureAudio();
         var root = tonicMidi();
         var third = q.target === "M" ? 4 : 3;
         playChordAt([root, root + third, root + 7], now(), 1.7);
       }
+      function setQToggle() {
+        qToggleBtn.textContent = q.running ? "⏹ Parar" : "▶ Iniciar jogo";
+        $("qReplayBtn").disabled = !(q.running && q.target);
+      }
       function newQRound() {
+        if (!q.running) return;
+        if (q.timer) { clearTimeout(q.timer); q.timer = null; }
         q.target = Math.random() < 0.5 ? "M" : "m";
-        q.active = true;
+        q.awaiting = true;
         $("qBtnMaior").className = "guess-btn";
         $("qBtnMenor").className = "guess-btn";
         $("qBtnMaior").disabled = false; $("qBtnMenor").disabled = false;
         qFeedback.className = "feedback";
         qFeedback.textContent = "Ouvindo um acorde de " + noteName(tonicMidi()) + "… maior ou menor?";
-        $("qReplayBtn").disabled = false;
-        $("qNextBtn").hidden = true;
+        setQToggle();
         playQChord();
       }
-      function guessQuality(pick, btn) {
-        if (!q.active) {
-          qFeedback.className = "feedback bad";
-          qFeedback.textContent = "Aperte “Novo acorde” para começar.";
-          return;
+      function startQ() {
+        if (q.running) return;
+        q.running = true;
+        newQRound();
+      }
+      function stopQ(msg) {
+        q.running = false; q.awaiting = false;
+        if (q.timer) { clearTimeout(q.timer); q.timer = null; }
+        $("qBtnMaior").disabled = true; $("qBtnMenor").disabled = true;
+        setQToggle();
+        if (msg) {
+          qFeedback.className = "feedback";
+          qFeedback.textContent = msg;
         }
+      }
+      function guessQuality(pick, btn) {
+        if (!q.running || !q.awaiting) return;
+        q.awaiting = false;
         q.done++;
+        var other = pick === "M" ? $("qBtnMenor") : $("qBtnMaior");
         if (pick === q.target) {
           q.score += 100; q.right++; q.streak++;
           btn.classList.add("right");
           qFeedback.className = "feedback good";
-          qFeedback.textContent = "Isso! Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") + ". +100 pontos.";
+          qFeedback.textContent = "Isso! Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") + ". +100 pontos. Próximo acorde já vem…";
         } else {
           q.streak = 0;
           btn.classList.add("wrong", "shake");
+          other.classList.add("right");
           setTimeout(function () { btn.classList.remove("shake"); }, 550);
           qFeedback.className = "feedback bad";
-          qFeedback.textContent = "Quase! Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") +
-            " — o " + (q.target === "M" ? "maior soa mais “aberto e alegre”, o menor mais “fechado e triste”." : "menor soa mais “fechado e triste”, o maior mais “aberto e alegre”.");
+          qFeedback.textContent = "Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") +
+            " — o " + (q.target === "M" ? "maior soa mais “aberto e alegre”, o menor mais “fechado e triste”." : "menor soa mais “fechado e triste”, o maior mais “aberto e alegre”.") +
+            " Próximo acorde já vem…";
         }
-        q.active = false;
         $("qBtnMaior").disabled = true; $("qBtnMenor").disabled = true;
         $("qScore").textContent = q.score;
         $("qHits").textContent = q.right + "/" + q.done;
         $("qStreak").textContent = q.streak;
-        $("qNextBtn").hidden = false;
+        q.timer = setTimeout(newQRound, 1700);
       }
       $("qBtnMaior").addEventListener("click", function () { guessQuality("M", this); });
       $("qBtnMenor").addEventListener("click", function () { guessQuality("m", this); });
-      $("qNewBtn").addEventListener("click", newQRound);
-      $("qNextBtn").addEventListener("click", newQRound);
+      qToggleBtn.addEventListener("click", function () {
+        if (q.running) stopQ("Jogo parado. Toque em “Iniciar jogo” para voltar a jogar — o placar continua.");
+        else startQ();
+      });
       $("qReplayBtn").addEventListener("click", function () { if (q.target) playQChord(); });
 
       /* ================= Troca de tom/modo ================= */
       function onKeyChange() {
         stopProg(); stopScale();
-        game.active = false; game.target = -1;
-        $("gameReplayBtn").disabled = true;
-        $("gameNextBtn").hidden = true;
-        gameFeedback.className = "feedback";
-        gameFeedback.textContent = "Tom mudou para " + TONIC_LABEL[state.tonic] + " " + scale().label + ". Aperte “Novo som” para jogar.";
-        q.active = false; q.target = null;
-        $("qReplayBtn").disabled = true;
-        $("qNextBtn").hidden = true;
         renderDegrees();
         renderProg();
         renderProgAdd();
-        renderGuessButtons();
+        if (game.running) {
+          nextRound();
+        } else {
+          game.target = -1;
+          renderGuessButtons();
+          setGameToggle();
+          gameFeedback.className = "feedback";
+          gameFeedback.textContent = "Tom mudou para " + TONIC_LABEL[state.tonic] + " " + scale().label + ". Toque em “Iniciar jogo” para jogar.";
+        }
+        if (q.running) {
+          newQRound();
+        } else {
+          q.target = null;
+          setQToggle();
+        }
       }
 
       /* ================= Abas ================= */
@@ -895,6 +930,12 @@
         });
         Object.keys(tabs).forEach(function (k) { tabs[k].hidden = k !== b.dataset.tab; });
         window.scrollTo(0, 0);
+        if (b.dataset.tab === "jogo") {
+          startGame();
+        } else {
+          stopGame();
+          stopQ();
+        }
       });
 
       /* ================= Início ================= */

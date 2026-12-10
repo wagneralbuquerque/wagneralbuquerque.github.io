@@ -3,10 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content="Treinador de escalas para guitarra e contrabaixo: modos gregos, menor melódica e harmônica, pentatônicas, blues e mais — com som, metrônomo, BPM ajustável e desenhos de posições no braço." />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14110d" />
+    <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Escalas" />
@@ -18,197 +17,219 @@
     <title>Treino de Escalas — Guitarra e Contrabaixo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f6f1e7;
-        --panel: #fffdf7;
-        --panel-2: #efe7d7;
-        --ink: #221a12;
-        --muted: #756751;
-        --line: #ddd0ba;
-        --accent: #c2570c;
-        --accent-strong: #a8480a;
-        --accent-soft: #fbe9d7;
-        --chip: #f1e9da;
-        --now: #ffb020;
-        --board-a: #4b2d20;
-        --board-b: #2e1a12;
-        --fret-wire: #cfc6b4;
-        --string-c: #ddd5c2;
-        --note-fill: #f7f1e2;
-        --note-ink: #2a1c10;
-        --inlay: #d9cdb2;
-        --shadow: 0 10px 28px rgba(64, 40, 12, 0.12);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #14110d;
-          --panel: #1f1a14;
-          --panel-2: #292219;
-          --ink: #f3ecdc;
-          --muted: #ab9c80;
-          --line: #3a3122;
-          --accent: #e8812f;
-          --accent-strong: #f08c3a;
-          --accent-soft: #3a2712;
-          --chip: #2a2318;
-          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-        }
+        color-scheme: dark;
+        --bg: #000000;
+        --panel: #0a0a0a;
+        --panel-2: #111111;
+        --ink: #ededed;
+        --muted: #8b8b8b;
+        --line: #262626;
+        --green: #22c55e;
+        --green-dark: #16a34a;
+        --green-dim: #14261a;
+        --accent: #22c55e;
+        --accent-strong: #16a34a;
+        --accent-soft: #0c1a10;
+        --chip: #0a0a0a;
+        --now: #22c55e;
+        --board-a: #050505;
+        --board-b: #050505;
+        --fret-wire: #3a3a3a;
+        --string-c: #555555;
+        --note-fill: #111111;
+        --note-ink: #ededed;
+        --inlay: #2a2a2a;
+        --shadow: none;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; }
       body {
         background: var(--bg);
         color: var(--ink);
-        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
       button, select, input { font: inherit; color: inherit; }
       button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
-      .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 40px; }
-      h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; margin: 2px 0 4px; }
-      .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 16px; max-width: 62ch; }
+      button, select, .chip, .tog { -webkit-tap-highlight-color: transparent; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 40px; }
+      h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 4px; }
+      .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; max-width: 62ch; }
       .panel {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 14px;
-        box-shadow: var(--shadow);
+        border-radius: 8px;
         padding: 16px;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
       }
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
       .grid .full { grid-column: 1 / -1; }
       @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
       .field label, .field .lab {
-        display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+        display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
         text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
       }
       select {
-        width: 100%; padding: 8px 10px; border-radius: 9px;
-        border: 1px solid var(--line); background: var(--panel); font-weight: 600;
+        width: 100%; padding: 8px 10px; border-radius: 6px;
+        border: 1px solid var(--green); background: #000; color: var(--ink); font-weight: 500;
+        outline: none;
       }
+      select:focus-visible { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
       .chips { display: flex; flex-wrap: wrap; gap: 7px; }
       .chip {
-        border: 1px solid var(--line); background: var(--chip); color: var(--ink);
-        border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 0.92rem;
+        border: 1px solid var(--green); background: transparent; color: var(--ink);
+        border-radius: 6px; padding: 8px 14px; font-weight: 500; font-size: 0.92rem;
         cursor: pointer; min-height: 2.5rem;
       }
-      .chip small { font-weight: 600; color: var(--muted); font-size: 0.78rem; }
-      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-      .chip[aria-pressed="true"] small { color: #ffe3c4; }
-      .seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .chip small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+      .chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+      .chip[aria-pressed="true"] small { color: #052e12; }
+      .seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--green); border-radius: 6px; overflow: hidden; background: #000; }
       .seg button {
-        border: 0; background: var(--panel); padding: 8px 13px; font-weight: 700; font-size: 0.9rem;
-        cursor: pointer; border-right: 1px solid var(--line); min-height: 2.5rem;
+        border: 0; background: transparent; padding: 8px 13px; font-weight: 500; font-size: 0.9rem;
+        cursor: pointer; border-right: 1px solid #1e3a28; min-height: 2.5rem; color: var(--ink);
       }
       .seg button:last-child { border-right: 0; }
-      .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-      .stage { margin-bottom: 16px; }
-      .stage-head {
-        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-        gap: 6px 14px; margin: 2px 2px 8px;
+      .seg button[aria-pressed="true"] { background: var(--green); color: #000; font-weight: 600; }
+      .stage { margin-bottom: 12px; }
+      /* ===== Destaque do desenho atual (CAGED) ===== */
+      .caged-banner {
+        border: 1px solid var(--green); background: #04120a;
+        border-radius: 8px; padding: 12px 14px; margin: 2px 0 10px;
       }
-      .stage-head .pos-name { font-weight: 800; font-size: 1.02rem; }
-      .stage-head .pos-sub { color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+      .cb-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .cb-tag {
+        font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        color: #000; background: var(--green); border-radius: 4px; padding: 3px 8px; flex: none;
+      }
+      .cb-name { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+      .cb-sub { color: var(--muted); font-size: 0.92rem; font-weight: 400; margin-top: 5px; line-height: 1.45; }
+      .cb-sub strong { color: var(--ink); font-weight: 600; }
+      .cb-dots { display: flex; gap: 6px; margin-top: 11px; }
+      .cb-dots i { flex: 1; height: 4px; border-radius: 99px; background: #1e3a28; }
+      .cb-dots i.on { background: var(--green); }
+      .cb-cycle { margin-top: 9px; font-size: 0.85rem; color: var(--green); font-family: "IBM Plex Mono", monospace; }
+      .cb-cycle[hidden] { display: none; }
+      /* ===== Ciclo de tons (quartas e quintas) ===== */
+      .cycle-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+      .next-key-btn {
+        border: 1px solid var(--green); background: var(--green-dim); color: var(--ink);
+        border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 0.92rem;
+        cursor: pointer; min-height: 2.5rem;
+      }
+      .next-key-btn[hidden] { display: none; }
+      .cycle-note { margin: 9px 0 0; font-size: 0.86rem; color: var(--muted); line-height: 1.55; font-weight: 400; }
+      .cycle-note[hidden] { display: none; }
+      .cycle-note strong { color: var(--green); font-weight: 600; }
       .board-card {
-        background: linear-gradient(180deg, var(--board-a), var(--board-b));
-        border-radius: 14px; padding: 10px 6px 2px; box-shadow: var(--shadow);
-        border: 1px solid #1d110a;
+        background: #050505;
+        border-radius: 8px; padding: 10px 6px 2px;
+        border: 1px solid var(--line);
       }
       #board { display: block; width: 100%; height: auto; }
       #board .note { cursor: pointer; }
-      #board .note circle.face { fill: var(--note-fill); stroke: rgba(0,0,0,0.35); stroke-width: 1; transition: opacity 0.15s; }
-      #board .note text { fill: var(--note-ink); font-family: "IBM Plex Mono", monospace; font-weight: 600; pointer-events: none; }
-      #board .note.root circle.face { fill: var(--accent); stroke: #7c3805; }
-      #board .note.root text { fill: #fff; }
-      #board .note.dim { opacity: 0.16; }
+      #board .note circle.face { fill: var(--note-fill); stroke: #3f3f3f; stroke-width: 1; transition: opacity 0.15s; }
+      #board .note text { fill: var(--note-ink); font-family: "IBM Plex Mono", monospace; font-weight: 500; pointer-events: none; }
+      #board .note.root circle.face { fill: var(--green); stroke: var(--green); }
+      #board .note.root text { fill: #000; font-weight: 600; }
+      #board .note.dim { opacity: 0.07; }
       #board .note.dim text { opacity: 0; }
-      #board .note.now circle.face { fill: var(--now); stroke: #fff3d6; stroke-width: 3.5; }
-      #board .note.now text { fill: #2a1a05; }
+      /* desenho ativo: notas grandes, anel verde forte e halo — impossível confundir */
+      #board .note circle.halo { fill: var(--green); opacity: 0.22; }
+      #board .note.root circle.halo { opacity: 0.38; }
+      #board .note.inwin circle.face { fill: #0e2f1c; stroke: var(--green); stroke-width: 2.4; }
+      #board .note.inwin text { fill: #ffffff; font-weight: 700; }
+      #board .note.inwin.root circle.face { fill: var(--green); stroke: #e2ffec; stroke-width: 2; }
+      #board .note.inwin.root text { fill: #000; font-weight: 700; }
+      #board .note.now circle.face { fill: #fff; stroke: var(--green); stroke-width: 2.5; }
+      #board .note.now text { fill: #000; }
       #board .note.now { opacity: 1; }
       .readout {
         display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-        box-shadow: var(--shadow); padding: 12px 18px; margin-top: 12px;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+        padding: 12px 16px; margin-top: 10px;
       }
-      .now-note { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 92px; font-family: "IBM Plex Mono", monospace; }
-      .now-note.idle { color: var(--muted); }
-      .now-meta { color: var(--muted); font-weight: 600; font-size: 0.95rem; line-height: 1.45; }
-      .now-meta strong { color: var(--ink); }
+      .now-note { font-size: 2.4rem; font-weight: 600; line-height: 1; min-width: 92px; font-family: "IBM Plex Mono", monospace; }
+      .now-note.idle { color: #444; }
+      .now-meta { color: var(--muted); font-weight: 400; font-size: 0.92rem; line-height: 1.45; }
+      .now-meta strong { color: var(--ink); font-weight: 600; }
       .progress { flex: 1 1 160px; min-width: 140px; }
-      .progress .bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
-      .progress .bar i { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 0.08s linear; }
-      .progress .cap { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 5px; font-family: "IBM Plex Mono", monospace; }
+      .progress .bar { height: 3px; background: #1a1a1a; border-radius: 99px; overflow: hidden; }
+      .progress .bar i { display: block; height: 100%; width: 0%; background: var(--green); border-radius: 99px; transition: width 0.08s linear; }
+      .progress .cap { font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-top: 6px; font-family: "IBM Plex Mono", monospace; }
       .transport { display: grid; grid-template-columns: auto 1fr; gap: 16px 22px; align-items: center; }
       @media (max-width: 720px) { .transport { grid-template-columns: 1fr; } }
       .play-btn {
-        display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
-        background: var(--accent); color: #fff; font-weight: 800; font-size: 1.12rem;
-        border-radius: 999px; padding: 14px 30px; min-height: 3.4rem; box-shadow: var(--shadow);
+        display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--green); cursor: pointer;
+        background: var(--green); color: #000; font-weight: 600; font-size: 1.05rem;
+        border-radius: 6px; padding: 13px 28px; min-height: 3.2rem;
       }
-      .play-btn:hover { background: var(--accent-strong); }
-      .play-btn svg { width: 20px; height: 20px; fill: #fff; flex: none; }
+      .play-btn:hover { background: var(--green-dark); border-color: var(--green-dark); }
+      .play-btn svg { width: 18px; height: 18px; fill: #000; flex: none; }
       .bpm-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-      .bpm-val { font-family: "IBM Plex Mono", monospace; font-size: 1.7rem; font-weight: 600; min-width: 74px; text-align: center; }
-      .bpm-val small { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-      input[type="range"] { accent-color: var(--accent); flex: 1 1 150px; min-height: 2.5rem; }
+      .bpm-val { font-family: "IBM Plex Mono", monospace; font-size: 1.6rem; font-weight: 500; min-width: 74px; text-align: center; }
+      .bpm-val small { font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+      input[type="range"] { accent-color: var(--green); flex: 1 1 150px; min-height: 2.5rem; }
+      input[type="range"]:focus-visible { outline: 1px solid var(--green); outline-offset: 4px; }
       .step-btn {
-        width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line);
-        background: var(--chip); font-size: 1.25rem; font-weight: 800; cursor: pointer; flex: none;
+        width: 2.6rem; height: 2.6rem; border-radius: 6px; border: 1px solid var(--green);
+        background: transparent; color: var(--ink); font-size: 1.2rem; font-weight: 500; cursor: pointer; flex: none;
       }
+      .step-btn:hover { background: var(--green-dim); }
       .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
       .tog {
-        border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
-        padding: 8px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; min-height: 2.5rem;
-        display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--green); background: transparent; border-radius: 6px;
+        padding: 8px 14px; font-weight: 500; font-size: 0.88rem; cursor: pointer; min-height: 2.5rem;
+        display: inline-flex; align-items: center; gap: 8px; color: var(--ink);
       }
-      .tog .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
-      .tog[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-      .tog[aria-pressed="true"] .dot { background: var(--accent); }
+      .tog .dot { width: 7px; height: 7px; border-radius: 50%; background: #333; flex: none; }
+      .tog[aria-pressed="true"] { background: var(--green-dim); border-color: var(--green); color: var(--ink); }
+      .tog[aria-pressed="true"] .dot { background: var(--green); }
       .vol { display: flex; align-items: center; gap: 10px; }
-      .vol label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+      .vol label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
       .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; }
       @media (max-width: 720px) { .info-grid { grid-template-columns: 1fr; } }
-      .info-grid h3 { margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-      .info-grid p { margin: 0; font-weight: 600; line-height: 1.5; }
+      .info-grid h3 { margin: 0 0 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+      .info-grid p { margin: 0; font-weight: 400; line-height: 1.55; font-size: 0.94rem; }
       .mono { font-family: "IBM Plex Mono", monospace; }
-      .tips { margin: 0; padding-left: 1.15rem; line-height: 1.55; font-size: 0.95rem; }
+      .tips { margin: 0; padding-left: 1.15rem; line-height: 1.6; font-size: 0.93rem; color: #c9c9c9; }
       .tips li { margin-bottom: 5px; }
+      .tips strong { color: var(--ink); font-weight: 600; }
       .beat-dots { display: inline-flex; gap: 6px; align-items: center; }
-      .beat-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); }
-      .beat-dots i.on { background: var(--now); border-color: var(--accent); }
+      .beat-dots i { width: 9px; height: 9px; border-radius: 50%; background: transparent; border: 1px solid #333; }
+      .beat-dots i.on { background: var(--green); border-color: var(--green); }
       @media (prefers-reduced-motion: reduce) {
         #board .note circle.face, .progress .bar i { transition: none; }
       }
       /* ===== PWA / instalação ===== */
       .install-bar {
         display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-        background: var(--accent-soft); border: 1px solid var(--accent);
-        border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
+        background: #000; border: 1px solid var(--green);
+        border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
       }
       .install-bar[hidden] { display: none; }
-      .install-bar .txt { font-weight: 600; font-size: 0.92rem; line-height: 1.4; flex: 1 1 220px; }
+      .install-bar .txt { font-weight: 400; font-size: 0.92rem; line-height: 1.4; flex: 1 1 220px; }
       .install-btn {
-        border: 0; cursor: pointer; background: var(--accent); color: #fff;
-        font-weight: 800; border-radius: 999px; padding: 10px 20px; min-height: 2.9rem;
+        border: 1px solid var(--green); cursor: pointer; background: var(--green); color: #000;
+        font-weight: 600; border-radius: 6px; padding: 10px 20px; min-height: 2.9rem;
       }
       /* ===== Braço com rolagem suave no celular ===== */
-      .board-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+      .board-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #333 transparent; }
       .board-hint { display: none; }
-      /* ===== Otimização para telas de celular ===== */
-      html { -webkit-text-size-adjust: 100%; }
-      body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-      button, select, .chip, .tog { -webkit-tap-highlight-color: transparent; }
       @media (max-width: 720px) {
-        .wrap { padding: 12px 10px calc(30px + env(safe-area-inset-bottom)); }
-        h1 { font-size: 1.22rem; }
-        .sub { font-size: 0.9rem; margin-bottom: 12px; }
-        .panel { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+        .wrap { padding: 14px 10px calc(30px + max(env(safe-area-inset-bottom, 0px), 0px)); }
+        h1 { font-size: 1.15rem; }
+        .sub { font-size: 0.88rem; margin-bottom: 12px; }
+        .panel { padding: 12px; border-radius: 8px; margin-bottom: 10px; }
         .grid { grid-template-columns: 1fr 1fr; gap: 12px 12px; }
         .grid .field:has(.seg) { grid-column: 1 / -1; }
-        .field label, .field .lab { font-size: 0.72rem; margin-bottom: 6px; }
+        .field label, .field .lab { font-size: 0.68rem; margin-bottom: 6px; }
         select { min-height: 3rem; font-size: 0.95rem; }
         .seg { display: flex; width: 100%; }
         .seg button { flex: 1 1 0; min-height: 3rem; padding: 9px 6px; font-size: 0.86rem; line-height: 1.25; }
@@ -216,24 +237,28 @@
         #rootChips { gap: 6px; }
         #rootChips .chip { flex: 1 1 21%; padding: 10px 4px; text-align: center; }
         #posChips .chip { flex: 1 1 44%; }
-        .board-card { padding: 6px 2px 0; border-radius: 12px; }
+        .board-card { padding: 6px 2px 0; border-radius: 8px; }
         #board { width: 840px; max-width: none; }
         .board-hint {
           display: block; margin: 4px 2px 10px; color: var(--muted);
-          font-size: 0.8rem; font-weight: 600;
+          font-size: 0.8rem; font-weight: 400;
         }
-        .readout { gap: 8px 14px; padding: 10px 14px; border-radius: 12px; }
-        .now-note { font-size: 2.1rem; min-width: 66px; }
+        .caged-banner { padding: 10px 12px; }
+        .cb-name { font-size: 1.12rem; }
+        .cb-sub { font-size: 0.86rem; }
+        .next-key-btn { min-height: 3rem; flex: 1 1 auto; }
+        .readout { gap: 8px 14px; padding: 10px 14px; border-radius: 8px; }
+        .now-note { font-size: 2rem; min-width: 66px; }
         .now-meta { font-size: 0.88rem; flex: 1 1 150px; }
         .progress { flex: 1 1 100%; order: 4; }
         .transport { grid-template-columns: 1fr; gap: 12px; }
-        .play-btn { width: 100%; justify-content: center; min-height: 3.7rem; font-size: 1.22rem; padding: 14px 20px; }
+        .play-btn { width: 100%; justify-content: center; min-height: 3.6rem; font-size: 1.1rem; padding: 14px 20px; }
         .step-btn { width: 3rem; height: 3rem; }
         input[type="range"] { min-height: 3rem; }
-        .bpm-val { font-size: 1.45rem; min-width: 64px; }
+        .bpm-val { font-size: 1.4rem; min-width: 64px; }
         .tog { min-height: 3rem; flex: 1 1 44%; justify-content: center; }
         .info-grid { grid-template-columns: 1fr; gap: 12px; }
-        .tips { font-size: 0.92rem; }
+        .tips { font-size: 0.9rem; }
       }
       @media (max-width: 720px) and (orientation: landscape) {
         #board { width: 100%; max-width: 100%; }
@@ -243,7 +268,6 @@
   </head>
   <body>
     <main class="wrap">
-      <a href="../" style="display:inline-block; margin-bottom:12px; color:var(--accent); font-weight:700;">← Todas as ferramentas</a>
       <h1>Treino de escalas</h1>
       <p class="sub">Guitarra ou contrabaixo: escolha a tônica, a escala e uma posição no braço, ajuste o BPM e toque junto — o app toca as notas no ritmo e acende cada casa enquanto você acompanha.</p>
 
@@ -273,6 +297,18 @@
           <div class="field full">
             <span class="lab" id="rootLab">Tônica</span>
             <div class="chips" id="rootChips" role="group" aria-labelledby="rootLab"></div>
+          </div>
+          <div class="field full">
+            <span class="lab">Ciclo de tons · passar por todos os tons</span>
+            <div class="cycle-row">
+              <div class="seg" id="cycleSeg" role="group" aria-label="Ciclo de tons">
+                <button type="button" data-v="off" aria-pressed="true">Desligado</button>
+                <button type="button" data-v="4" aria-pressed="false">Por quartas</button>
+                <button type="button" data-v="5" aria-pressed="false">Por quintas</button>
+              </div>
+              <button type="button" class="next-key-btn" id="nextKeyBtn" hidden>Próximo tom</button>
+            </div>
+            <p class="cycle-note" id="cycleNote" hidden></p>
           </div>
           <div class="field">
             <span class="lab">O que tocar</span>
@@ -305,15 +341,20 @@
       </section>
 
       <section class="stage" aria-label="Braço do instrumento">
-        <div class="stage-head">
-          <span class="pos-name" id="posName">Braço inteiro</span>
-          <span class="pos-sub" id="posSub"></span>
+        <div class="caged-banner" id="cagedBanner">
+          <div class="cb-top">
+            <span class="cb-tag" id="cbTag">CAGED</span>
+            <span class="cb-name" id="posName">Braço inteiro</span>
+          </div>
+          <div class="cb-sub" id="posSub"></div>
+          <div class="cb-dots" id="cbDots" aria-hidden="true"></div>
+          <div class="cb-cycle" id="cbCycle" hidden></div>
         </div>
         <div class="board-card">
           <div class="board-scroll">
             <svg id="board" role="img" aria-label="Diagrama do braço do instrumento com as notas da escala"></svg>
           </div>
-          <p class="board-hint">Deslize o braço para o lado para ver todas as casas · toque numa nota para ouvir o som.</p>
+          <p class="board-hint">O braço rola sozinho e centraliza a posição atual · toque numa nota para ouvir o som.</p>
         </div>
         <div class="readout">
           <div class="now-note idle" id="nowNote">—</div>
@@ -395,6 +436,7 @@
           <li><strong>Devagar e no clique:</strong> comece num BPM em que você não erra; suba de 2 em 2 BPM (o botão “Subir +2 BPM a cada volta” faz isso por você).</li>
           <li><strong>Cante os graus:</strong> troque os rótulos para “Graus” e fale o grau de cada nota em voz alta — é o que destrava a percepção e a transposição para qualquer tom.</li>
           <li><strong>Arpejo dentro da escala:</strong> alterne uma volta de escala completa com uma volta de arpejo na mesma posição para enxergar o acorde dentro do desenho.</li>
+          <li><strong>Passe por todos os tons:</strong> ligue o ciclo por quartas ou por quintas — a cada volta completa o tom muda sozinho e você atravessa os 12 tons sem decorar a ordem, que é a ordem real das músicas.</li>
           <li><strong>No contrabaixo:</strong> use um dedo por casa dentro de cada posição e apoie o polegar — a mesma lógica de posições e graus vale, e os arpejos são a base das linhas de acompanhamento.</li>
         </ul>
       </section>
@@ -475,7 +517,8 @@
       instrument: "guitar",
       family: 0, scale: 0, root: 0, content: "scale", dir: "updown",
       label: "name", position: "full", bpm: 80, sub: 2,
-      metro: true, countIn: true, advPos: false, ramp: false, volume: 0.8
+      metro: true, countIn: true, advPos: false, ramp: false, volume: 0.8,
+      cycle: "off", cycleStep: 0
     };
     function inst() { return INSTRUMENTS[state.instrument]; }
     function openMidi(s) { return inst().open[s]; }
@@ -680,13 +723,32 @@
           stroke: "var(--string-c)", "stroke-width": (inst().caged ? 0.9 + s * 0.42 : 1.5 + s * 0.55).toFixed(2), opacity: 0.85
         }));
       }
-      /* janela da posição */
+      /* janela da posição: o desenho ativo domina o braço — o resto escurece,
+         a janela ganha moldura verde com brilho e o nome da forma no próprio braço */
       var win = activeWindow();
       if (win) {
         var wx1 = win.start === 0 ? 6 : fretX(win.start - 1) + 3;
         var wx2 = fretX(win.end) - 3;
-        var hl = el("rect", { x: wx1, y: 16, width: wx2 - wx1, height: boardH - 4, rx: 8, fill: "#ffb020", opacity: 0.10 });
-        svg.insertBefore(hl, svg.childNodes[1]);
+        /* véu escuro sobre tudo que está fora do desenho */
+        if (wx1 > 44) svg.appendChild(el("rect", { x: 44, y: 14, width: wx1 - 44, height: boardH, fill: "#000000", opacity: 0.55 }));
+        if (wx2 < 936) svg.appendChild(el("rect", { x: wx2, y: 14, width: 936 - wx2, height: boardH, fill: "#000000", opacity: 0.55 }));
+        /* brilho externo da moldura */
+        svg.appendChild(el("rect", {
+          x: wx1 - 3, y: 13, width: wx2 - wx1 + 6, height: boardH + 2, rx: 10,
+          fill: "none", stroke: "#22c55e", "stroke-width": 7, "stroke-opacity": 0.18
+        }));
+        /* preenchimento + contorno forte */
+        svg.appendChild(el("rect", {
+          x: wx1, y: 16, width: wx2 - wx1, height: boardH - 4, rx: 8,
+          fill: "#22c55e", opacity: 0.15, stroke: "#22c55e", "stroke-width": 2.5, "stroke-opacity": 1
+        }));
+        /* nome do desenho sobre a janela */
+        var wlab = el("text", {
+          x: (wx1 + wx2) / 2, y: 11, "text-anchor": "middle",
+          "font-size": 12.5, "font-weight": 700, "letter-spacing": 2, fill: "#22c55e"
+        });
+        wlab.textContent = win.letter ? "FORMA " + win.letter : "POSIÇÃO " + (positions.indexOf(win) + 1);
+        svg.appendChild(wlab);
       }
       /* notas */
       noteEls = {};
@@ -695,8 +757,15 @@
         var g = el("g", { "class": "note" + (n.pc === state.root ? " root" : "") });
         g.setAttribute("data-key", n.string + "-" + n.fret);
         var inWin = !win || (n.fret >= win.start && n.fret <= win.end);
-        if (!inWin) g.setAttribute("class", g.getAttribute("class") + " dim");
-        var c = el("circle", { "class": "face", cx: cellX(n.fret), cy: stringY(n.string), r: count <= 4 ? 17.5 : 15.2 });
+        var baseR = count <= 4 ? 17.5 : 15.2;
+        if (win && inWin) {
+          /* nota do desenho ativo: halo verde atrás e bolha maior */
+          g.setAttribute("class", g.getAttribute("class") + " inwin");
+          g.appendChild(el("circle", { "class": "halo", cx: cellX(n.fret), cy: stringY(n.string), r: baseR + 5.5 }));
+        } else if (!inWin) {
+          g.setAttribute("class", g.getAttribute("class") + " dim");
+        }
+        var c = el("circle", { "class": "face", cx: cellX(n.fret), cy: stringY(n.string), r: win && inWin ? baseR * 1.12 : baseR });
         var label = state.label === "name" ? noteName(n.pc) : DEGREE[(n.pc - state.root + 12) % 12];
         var tx = el("text", { x: cellX(n.fret), y: stringY(n.string) + 4.2, "text-anchor": "middle", "font-size": label.length > 1 ? 10.5 : 12.5 });
         tx.textContent = label;
@@ -707,15 +776,86 @@
       });
       updateStageHead();
     }
+    /* ============ Rolagem do braço: a posição atual fica visível e centralizada ============ */
+    function boardScroller() { return document.querySelector(".board-scroll"); }
+    function boardScaleX() {
+      var r = $("board").getBoundingClientRect();
+      return r.width > 0 ? r.width / 950 : 1;
+    }
+    function scrollBoardTo(centerViewX, smooth) {
+      var sc = boardScroller();
+      if (!sc) return;
+      var max = sc.scrollWidth - sc.clientWidth;
+      if (max <= 0) return; /* braço inteiro já cabe na tela */
+      var target = centerViewX * boardScaleX() - sc.clientWidth / 2;
+      target = Math.max(0, Math.min(max, target));
+      if (Math.abs(target - sc.scrollLeft) < 2) return;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { sc.scrollTo({ left: target, behavior: smooth && !reduce ? "smooth" : "auto" }); }
+      catch (e) { sc.scrollLeft = target; }
+    }
+    function centerOnWindow() {
+      var win = activeWindow();
+      if (!win) return;
+      var x1 = win.start === 0 ? 20 : fretX(win.start - 1);
+      var x2 = fretX(win.end);
+      scrollBoardTo((x1 + x2) / 2, true);
+    }
+    function followNote(n) {
+      var sc = boardScroller();
+      if (!sc || sc.scrollWidth - sc.clientWidth <= 0) return;
+      var cx = cellX(n.fret) * boardScaleX();
+      if (cx < sc.scrollLeft + 34 || cx > sc.scrollLeft + sc.clientWidth - 34) scrollBoardTo(cx, true);
+    }
+
+    /* ============ Destaque do desenho atual + ciclo de tons ============ */
     function updateStageHead() {
       var win = activeWindow(), sc = curScale();
+      var tag = $("cbTag"), dots = $("cbDots");
+      dots.innerHTML = "";
       if (win) {
-        $("posName").textContent = posTitle(win, positions.indexOf(win));
-        $("posSub").textContent = inst().label + " · " + noteName(state.root) + " " + sc.name.toLowerCase() + " · casas " + Math.max(1, win.start) + "–" + win.end;
+        var idx = positions.indexOf(win);
+        tag.textContent = inst().caged ? "CAGED" : "Posição";
+        $("posName").textContent = win.letter
+          ? "Forma " + win.letter + " · posição " + (idx + 1) + " de " + positions.length
+          : "Posição " + (idx + 1) + " de " + positions.length;
+        $("posSub").innerHTML = "Tônica <strong>" + noteName(state.root) + "</strong> · " + sc.name +
+          " · casas <strong>" + Math.max(1, win.start) + "–" + win.end + "</strong> · " + inst().label.toLowerCase();
+        positions.forEach(function (p, i) {
+          var d = document.createElement("i");
+          if (i === idx) d.className = "on";
+          dots.appendChild(d);
+        });
+        dots.style.display = "";
       } else {
+        tag.textContent = "Livre";
         $("posName").textContent = "Braço inteiro";
-        $("posSub").textContent = inst().label + " · " + noteName(state.root) + " " + sc.name.toLowerCase() + " · casas 0–" + MAXFRET;
+        $("posSub").innerHTML = "Tônica <strong>" + noteName(state.root) + "</strong> · " + sc.name +
+          " · casas <strong>0–" + MAXFRET + "</strong> · " + inst().label.toLowerCase();
+        dots.style.display = "none";
       }
+      updateCycleUI();
+    }
+    function cycleInterval() { return state.cycle === "4" ? 5 : 7; }
+    function nameForPc(pc) {
+      pc = ((pc % 12) + 12) % 12;
+      return (FLAT_ROOTS[pc] ? FLAT : SHARP)[pc];
+    }
+    function updateCycleUI() {
+      var note = $("cycleNote"), line = $("cbCycle"), btn = $("nextKeyBtn");
+      if (!note || !line || !btn) return;
+      if (state.cycle === "off") { note.hidden = true; line.hidden = true; btn.hidden = true; return; }
+      var iv = cycleInterval(), word = state.cycle === "4" ? "quarta" : "quinta";
+      var seqNames = [], pc = state.root, i;
+      for (i = 0; i < 12; i++) { seqNames.push(nameForPc(pc)); pc = (pc + iv) % 12; }
+      var visited = (state.cycleStep % 12) + 1;
+      note.hidden = false;
+      note.innerHTML = "A cada volta completa, o tom sobe uma " + word + " sozinho. Ordem a partir de agora: <strong>" +
+        seqNames.join(" → ") + "</strong> → e volta ao início, passando pelos 12 tons.";
+      line.hidden = false;
+      line.textContent = "Ciclo de " + word + "s · tom " + visited + " de 12 · próximo: " + nameForPc(state.root + iv);
+      btn.hidden = false;
+      btn.textContent = "Próximo tom (" + word + " ↑)";
     }
     function updateInfo() {
       var sc = curScale();
@@ -753,7 +893,7 @@
         var b = document.createElement("button");
         b.type = "button"; b.className = "chip"; b.textContent = r.label;
         b.setAttribute("aria-pressed", r.pc === state.root ? "true" : "false");
-        b.addEventListener("click", function () { state.root = r.pc; refresh(true); });
+        b.addEventListener("click", function () { state.root = r.pc; state.cycleStep = 0; refresh(true); });
         box.appendChild(b);
       });
     }
@@ -807,6 +947,8 @@
       drawBoard();
       updateInfo();
       if (rebuildSeq) { buildSequence(); if (playing) restartSequence(); }
+      /* depois do layout, rola o braço até a posição ficar centralizada */
+      if (window.requestAnimationFrame) requestAnimationFrame(function () { centerOnWindow(); });
     }
     $("familySel").addEventListener("change", function () {
       state.family = parseInt(this.value, 10); state.scale = 0; buildScaleOptions(); refresh(true);
@@ -828,6 +970,25 @@
           pluckCache = {};
           refresh(true);
         });
+      });
+    })();
+    (function wireCycle() {
+      var box = $("cycleSeg");
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+        b.addEventListener("click", function () {
+          state.cycle = b.getAttribute("data-v");
+          state.cycleStep = 0;
+          Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) {
+            x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          });
+          updateCycleUI();
+        });
+      });
+      $("nextKeyBtn").addEventListener("click", function () {
+        if (state.cycle === "off") return;
+        state.root = (state.root + cycleInterval()) % 12;
+        state.cycleStep++;
+        refresh(true);
       });
     })();
     segWire("contentSeg", "content");
@@ -869,17 +1030,23 @@
     function pluckBuffer(freq) {
       var key = Math.round(freq * 10);
       if (pluckCache[key]) return pluckCache[key];
-      var low = freq < 90; /* contrabaixo: corpo mais longo e grave */
-      var sr = actx.sampleRate, dur = low ? 2.6 : 1.6, len = Math.floor(sr * dur);
+      var low = freq < 90; /* contrabaixo: corpo um pouco mais longo e grave */
+      var sr = actx.sampleRate, dur = low ? 1.5 : 0.9, len = Math.floor(sr * dur);
       var buf = actx.createBuffer(1, len, sr), data = buf.getChannelData(0);
       var N = Math.max(2, Math.round(sr / freq));
       var line = new Float32Array(N), i;
       for (i = 0; i < N; i++) line[i] = Math.random() * 2 - 1;
-      var idx = 0, damp = low ? 0.998 : 0.996;
+      /* Som seco, sem reverb: amortecimento forte + envelope que apaga a cauda
+         rápido, para uma nota não emendar na próxima e embolar o treino. */
+      var idx = 0, damp = low ? 0.993 : 0.988, fadeStart = len - Math.min(512, Math.floor(len / 4));
       for (i = 0; i < len; i++) {
         var cur = line[idx], nxt = line[(idx + 1) % N];
         var v = damp * 0.5 * (cur + nxt);
-        line[idx] = v; data[i] = cur; idx = (idx + 1) % N;
+        line[idx] = v;
+        var env = Math.exp(-2.4 * (i / len));
+        if (i > fadeStart) env *= (len - i) / (len - fadeStart);
+        data[i] = cur * env;
+        idx = (idx + 1) % N;
       }
       pluckCache[key] = buf;
       return buf;
@@ -931,11 +1098,25 @@
     }
     function onWrap() {
       if (state.ramp) setBpm(state.bpm + 2);
+      var changed = false;
+      if (state.cycle !== "off") {
+        /* ciclo de quartas/quintas: o tom avança sozinho a cada volta */
+        state.root = (state.root + cycleInterval()) % 12;
+        state.cycleStep++;
+        computePositions();
+        changed = true;
+      }
       if (state.advPos && positions.length) {
         var cur = positions.findIndex(function (p) { return p.id === state.position; });
         var nxt = positions[(cur + 1) % positions.length];
         state.position = nxt.id;
-        computePositions(); buildPosChips(); drawBoard(); buildSequence();
+        changed = true;
+      }
+      if (changed) {
+        buildAllNotes();
+        buildRootChips(); buildPosChips(); drawBoard(); updateInfo(); buildSequence();
+        noteIdx = 0;
+        centerOnWindow();
       }
     }
     function scheduler() {
@@ -961,9 +1142,11 @@
     var lastKey = null;
     function showNow(n, idx) {
       var key = n.string + "-" + n.fret;
+      var changedNote = key !== lastKey;
       if (lastKey && noteEls[lastKey]) noteEls[lastKey].classList.remove("now");
       if (noteEls[key]) noteEls[key].classList.add("now");
       lastKey = key;
+      if (changedNote) followNote(n); /* mantém a nota tocando visível no braço */
       var nn = $("nowNote");
       nn.textContent = noteName(n.pc); nn.classList.remove("idle");
       var freq = 440 * Math.pow(2, (n.midi - 69) / 12);
