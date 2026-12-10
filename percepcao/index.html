@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Treino de Percepção Musical</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f2f2f7;
+        --surface: #ffffff;
+        --surface-2: #e9e9f2;
+        --ink: #1b1b28;
+        --ink-soft: #5a5a6e;
+        --line: #d9d9e6;
+        --accent: #6d28d9;
+        --accent-ink: #ffffff;
+        --accent-soft: #ede9fe;
+        --amber: #d97706;
+        --amber-soft: #fef3c7;
+        --good: #15803d;
+        --good-soft: #dcfce7;
+        --bad: #dc2626;
+        --bad-soft: #fee2e2;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10101a;
+          --surface: #1c1c2b;
+          --surface-2: #262638;
+          --ink: #f1f1f8;
+          --ink-soft: #a5a5bb;
+          --line: #34344a;
+          --accent: #a78bfa;
+          --accent-ink: #1c1033;
+          --accent-soft: #2e2450;
+          --amber: #fbbf24;
+          --amber-soft: #3d2f07;
+          --good: #4ade80;
+          --good-soft: #123524;
+          --bad: #f87171;
+          --bad-soft: #3d1515;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 8px; }
+      h1 { font-size: 1.45rem; margin: 4px 0 2px; font-weight: 800; letter-spacing: -0.01em; }
+      .lede { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.98rem; }
+      h2 { font-size: 1.12rem; margin: 0 0 4px; font-weight: 700; }
+      .sub { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 14px; }
+      section[hidden] { display: none; }
+
+      /* ---------- Tom bar ---------- */
+      .tombar {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        margin-bottom: 18px;
+      }
+      .tombar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+      .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 150px; }
+      .field label { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+      select {
+        font: inherit; font-weight: 600; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 12px; min-height: 48px; width: 100%;
+      }
+      .seg { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+      .seg button {
+        flex: 1; border: 0; background: transparent; color: var(--ink-soft);
+        font: inherit; font-weight: 600; border-radius: 9px; padding: 8px 10px;
+        min-height: 40px; cursor: pointer; white-space: nowrap;
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+      .tom-now { margin-top: 10px; font-size: 0.92rem; color: var(--ink-soft); }
+      .tom-now strong { color: var(--ink); }
+
+      /* ---------- Cards & generic ---------- */
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+      .btn {
+        font: inherit; font-weight: 700; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink); padding: 10px 16px; min-height: 48px;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.big { width: 100%; min-height: 56px; font-size: 1.08rem; }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btnrow .btn { flex: 1 1 auto; }
+
+      /* ---------- Graus ---------- */
+      .deg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      @media (min-width: 560px) { .deg-grid { grid-template-columns: repeat(4, 1fr); } }
+      .pad {
+        border: 1px solid var(--line); border-radius: var(--radius);
+        background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+      }
+      .pad.tonic { border-color: var(--amber); background: var(--amber-soft); }
+      .pad-main {
+        border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+        padding: 14px 12px 8px; text-align: left; flex: 1; min-height: 76px;
+      }
+      .pad-main .roman { font-size: 1.5rem; font-weight: 800; display: block; line-height: 1.1; }
+      .pad-main .chordname { display: block; font-weight: 600; margin-top: 2px; }
+      .pad-main .qual { display: block; color: var(--ink-soft); font-size: 0.85rem; }
+      .pad-note {
+        border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--accent);
+        font: inherit; font-weight: 600; font-size: 0.9rem; padding: 8px 12px; min-height: 40px;
+        cursor: pointer; text-align: left;
+      }
+      .pad.playing, .chip.playing { outline: 3px solid var(--accent); outline-offset: -1px; }
+
+      /* ---------- Progressões ---------- */
+      .prog-seq { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; margin-bottom: 6px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--accent-soft); border: 1px solid var(--accent); color: var(--ink);
+        border-radius: 12px; padding: 8px 8px 8px 14px; font-weight: 700; min-height: 48px;
+      }
+      .chip small { font-weight: 500; color: var(--ink-soft); }
+      .chip button {
+        border: 0; background: transparent; color: var(--ink-soft); font-size: 1.15rem; line-height: 1;
+        width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+      }
+      .empty-hint { color: var(--ink-soft); font-size: 0.95rem; }
+      .add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      @media (max-width: 420px) { .add-grid { grid-template-columns: repeat(3, 1fr); } }
+      .add-btn {
+        font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--ink); border-radius: 12px; padding: 8px 4px; min-height: 56px; font-weight: 700;
+      }
+      .add-btn small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.78rem; }
+      .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .preset-row .btn { min-height: 44px; font-weight: 600; }
+      .ctl-grid { display: grid; gap: 14px; }
+      @media (min-width: 560px) { .ctl-grid { grid-template-columns: 1fr 1fr; } }
+      .ctl label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+      .ctl output { color: var(--ink); font-weight: 700; }
+      input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--accent); }
+
+      /* ---------- Intervalos ---------- */
+      .int-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      @media (max-width: 420px) { .int-grid { grid-template-columns: repeat(2, 1fr); } }
+      .int-btn {
+        font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 12px; padding: 10px 6px; min-height: 60px; font-weight: 700;
+      }
+      .int-btn small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.8rem; }
+      .int-btn.playing { outline: 3px solid var(--accent); outline-offset: -1px; }
+
+      /* ---------- Jogo ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+      .stat { background: var(--surface-2); border-radius: 12px; padding: 10px 6px; text-align: center; }
+      .stat b { display: block; font-size: 1.3rem; line-height: 1.15; }
+      .stat span { font-size: 0.75rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+      .feedback {
+        border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 14px;
+        background: var(--surface-2); min-height: 52px; display: flex; align-items: center;
+      }
+      .feedback.good { background: var(--good-soft); color: var(--good); }
+      .feedback.bad { background: var(--bad-soft); color: var(--bad); }
+      .guess-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+      @media (max-width: 420px) { .guess-grid { grid-template-columns: repeat(3, 1fr); } }
+      .guess-btn {
+        font: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 14px; min-height: 68px; padding: 6px 2px;
+      }
+      .guess-btn .num { font-size: 1.6rem; font-weight: 800; display: block; line-height: 1.1; }
+      .guess-btn .rom { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
+      .guess-btn.wrong { border-color: var(--bad); background: var(--bad-soft); opacity: 0.55; }
+      .guess-btn.right { border-color: var(--good); background: var(--good-soft); }
+      .guess-btn:disabled { cursor: default; }
+      .qual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .qual-grid .guess-btn { min-height: 76px; font-size: 1.25rem; font-weight: 800; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+      .shake { animation: shake 0.25s ease 2; }
+      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } .btn:active { transform: none; } }
+
+      /* ---------- Bottom nav ---------- */
+      nav.tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+        background: var(--surface); border-top: 1px solid var(--line);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .tabbar button {
+        border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 600;
+        font-size: 0.82rem; padding: 10px 2px 12px; min-height: 58px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+      }
+      .tabbar button .ic { font-size: 1.25rem; line-height: 1; }
+      .tabbar button[aria-pressed="true"] { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="../" style="display:inline-block; margin-bottom:12px; color:var(--accent); font-weight:700;">← Todas as ferramentas</a>
+      <h1>Treino de Percepção Musical</h1>
+      <p class="lede">Treine o ouvido no celular: graus da escala, progressões, intervalos e um jogo de adivinhar o grau.</p>
+
+      <!-- Barra do tom: vale para todas as abas -->
+      <div class="tombar">
+        <div class="tombar-row">
+          <div class="field">
+            <label for="tonicSelect">Tônica</label>
+            <select id="tonicSelect"></select>
+          </div>
+          <div class="field">
+            <label>Modo</label>
+            <div class="seg" id="modeSeg">
+              <button type="button" data-mode="maior" aria-pressed="true">Maior</button>
+              <button type="button" data-mode="menor" aria-pressed="false">Menor natural</button>
+            </div>
+          </div>
+        </div>
+        <p class="tom-now" id="tomNow"></p>
+      </div>
+
+      <!-- ============ ABA GRAUS ============ -->
+      <section id="tab-graus">
+        <h2>Graus da escala</h2>
+        <p class="sub">Toque num grau para ouvir o acorde. Use “nota” para ouvir só a nota da escala — ótimo para cantar junto e fixar o som de cada grau.</p>
+        <div class="deg-grid" id="degGrid"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn primary" id="playScaleBtn">▶ Tocar a escala</button>
+          <button type="button" class="btn" id="playScaleChordsBtn">Tocar os acordes em sequência</button>
+        </div>
+      </section>
+
+      <!-- ============ ABA PROGRESSÕES ============ -->
+      <section id="tab-progressoes" hidden>
+        <h2>Montar e ouvir progressões</h2>
+        <p class="sub">Toque nos graus para montar a sequência — por exemplo 4, 5, 6 — e aperte o play para ouvir no tom escolhido.</p>
+
+        <div class="card">
+          <div class="prog-seq" id="progSeq"></div>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="progPlayBtn">▶ Tocar progressão</button>
+            <button type="button" class="btn" id="progClearBtn">Limpar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1rem">Adicionar grau</h2>
+          <div class="add-grid" id="progAddGrid" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1rem">Progressões prontas</h2>
+          <div class="preset-row" style="margin-top:10px" id="presetRow"></div>
+        </div>
+
+        <div class="card">
+          <div class="ctl-grid">
+            <div class="ctl">
+              <label for="bpmRange">Andamento — <output id="bpmOut">92 BPM</output></label>
+              <input type="range" id="bpmRange" min="50" max="160" value="92" step="1" />
+            </div>
+            <div class="ctl">
+              <label>Tempos por acorde</label>
+              <div class="seg" id="beatsSeg">
+                <button type="button" data-beats="2" aria-pressed="false">2 tempos</button>
+                <button type="button" data-beats="4" aria-pressed="true">4 tempos</button>
+              </div>
+            </div>
+            <div class="ctl">
+              <label>Jeito de tocar</label>
+              <div class="seg" id="styleSeg">
+                <button type="button" data-style="acorde" aria-pressed="true">Acorde cheio</button>
+                <button type="button" data-style="arpejo" aria-pressed="false">Arpejo</button>
+              </div>
+            </div>
+            <div class="ctl">
+              <label>Repetir</label>
+              <div class="seg" id="loopSeg">
+                <button type="button" data-loop="off" aria-pressed="true">Uma vez</button>
+                <button type="button" data-loop="on" aria-pressed="false">Em loop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABA INTERVALOS ============ -->
+      <section id="tab-intervalos" hidden>
+        <h2>Intervalos a partir da tônica</h2>
+        <p class="sub">Escolha a direção e toque num intervalo para ouvir. Tente cantar a segunda nota antes de tocar — é assim que o ouvido fixa.</p>
+        <div class="card">
+          <div class="ctl" style="margin-bottom:14px">
+            <label>Direção</label>
+            <div class="seg" id="dirSeg">
+              <button type="button" data-dir="asc" aria-pressed="true">Subindo</button>
+              <button type="button" data-dir="desc" aria-pressed="false">Descendo</button>
+              <button type="button" data-dir="harm" aria-pressed="false">Juntas</button>
+            </div>
+          </div>
+          <div class="int-grid" id="intGrid"></div>
+          <div class="btnrow" style="margin-top:14px">
+            <button type="button" class="btn primary" id="intRandomBtn">🎲 Intervalo surpresa</button>
+          </div>
+          <p class="sub" id="intReveal" style="margin:12px 0 0" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ ABA JOGO ============ -->
+      <section id="tab-jogo" hidden>
+        <h2>Jogo: qual é o grau?</h2>
+        <p class="sub">O app toca a tônica e, em seguida, uma nota da escala. Toque no número do grau que você ouviu. A resposta só aparece depois do seu toque.</p>
+
+        <div class="card">
+          <div class="stats">
+            <div class="stat"><b id="stScore">0</b><span>Pontos</span></div>
+            <div class="stat"><b id="stHits">0/0</b><span>Acertos</span></div>
+            <div class="stat"><b id="stTries">0</b><span>Tentativas</span></div>
+            <div class="stat"><b id="stStreak">0</b><span>Sequência</span></div>
+          </div>
+          <div class="ctl" style="margin-bottom:14px">
+            <label>Dificuldade</label>
+            <div class="seg" id="diffSeg">
+              <button type="button" data-diff="5" aria-pressed="true">Graus 1 a 5</button>
+              <button type="button" data-diff="7" aria-pressed="false">Graus 1 a 7</button>
+            </div>
+          </div>
+          <div class="feedback" id="gameFeedback" aria-live="polite">Aperte “Novo som” para começar. A tônica toca primeiro, depois a nota misteriosa.</div>
+          <div class="guess-grid" id="guessGrid"></div>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="gameNewBtn">🔊 Novo som</button>
+            <button type="button" class="btn" id="gameReplayBtn" disabled>↻ Ouvir de novo</button>
+            <button type="button" class="btn" id="gameTonicBtn">Ouvir a tônica</button>
+          </div>
+          <div class="btnrow" style="margin-top:10px">
+            <button type="button" class="btn primary" id="gameNextBtn" hidden>Próximo som →</button>
+            <button type="button" class="btn" id="gameResetBtn">Zerar placar</button>
+          </div>
+        </div>
+
+        <h2 style="margin-top:20px">Jogo: maior ou menor?</h2>
+        <p class="sub">Um acorde toca a partir da tônica. Ele é maior ou menor? Treina a percepção da qualidade do acorde.</p>
+        <div class="card">
+          <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+            <div class="stat"><b id="qScore">0</b><span>Pontos</span></div>
+            <div class="stat"><b id="qHits">0/0</b><span>Acertos</span></div>
+            <div class="stat"><b id="qStreak">0</b><span>Sequência</span></div>
+          </div>
+          <div class="feedback" id="qFeedback" aria-live="polite">Aperte “Novo acorde” para começar.</div>
+          <div class="qual-grid">
+            <button type="button" class="guess-btn" id="qBtnMaior">Maior</button>
+            <button type="button" class="guess-btn" id="qBtnMenor">Menor</button>
+          </div>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="qNewBtn">🔊 Novo acorde</button>
+            <button type="button" class="btn" id="qReplayBtn" disabled>↻ Ouvir de novo</button>
+            <button type="button" class="btn primary" id="qNextBtn" hidden>Próximo →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Ferramentas">
+      <div class="tabbar-inner">
+        <button type="button" data-tab="graus" aria-pressed="true"><span class="ic">🎼</span>Graus</button>
+        <button type="button" data-tab="progressoes" aria-pressed="false"><span class="ic">▶️</span>Progressões</button>
+        <button type="button" data-tab="intervalos" aria-pressed="false"><span class="ic">↕️</span>Intervalos</button>
+        <button type="button" data-tab="jogo" aria-pressed="false"><span class="ic">🎮</span>Jogo</button>
+      </div>
+    </nav>
+
+    <script>
+      "use strict";
+      /* ================= Teoria musical ================= */
+      var SHARP = ["Dó","Dó♯","Ré","Ré♯","Mi","Fá","Fá♯","Sol","Sol♯","Lá","Lá♯","Si"];
+      var FLAT  = ["Dó","Ré♭","Ré","Mi♭","Mi","Fá","Sol♭","Sol","Lá♭","Lá","Si♭","Si"];
+      var FLAT_TONICS = {1:1, 3:1, 5:1, 6:1, 8:1, 10:1};
+      /* Ordem do círculo de quintas para o seletor de tônica */
+      var TONIC_ORDER = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+      var TONIC_LABEL = {0:"Dó",7:"Sol",2:"Ré",9:"Lá",4:"Mi",11:"Si",6:"Fá♯",1:"Ré♭",8:"Lá♭",3:"Mi♭",10:"Si♭",5:"Fá"};
+      var SCALES = {
+        maior: {
+          label: "maior",
+          steps: [0, 2, 4, 5, 7, 9, 11],
+          quals: ["M", "m", "m", "M", "M", "m", "dim"],
+          romans: ["I", "ii", "iii", "IV", "V", "vi", "vii°"]
+        },
+        menor: {
+          label: "menor natural",
+          steps: [0, 2, 3, 5, 7, 8, 10],
+          quals: ["m", "dim", "M", "m", "m", "M", "M"],
+          romans: ["i", "ii°", "III", "iv", "v", "VI", "VII"]
+        }
+      };
+      var QUAL_NAME = { M: "maior", m: "menor", dim: "diminuto" };
+      var INTERVALS = [
+        { semi: 1, name: "2ª menor" }, { semi: 2, name: "2ª maior" },
+        { semi: 3, name: "3ª menor" }, { semi: 4, name: "3ª maior" },
+        { semi: 5, name: "4ª justa" }, { semi: 6, name: "Trítono" },
+        { semi: 7, name: "5ª justa" }, { semi: 8, name: "6ª menor" },
+        { semi: 9, name: "6ª maior" }, { semi: 10, name: "7ª menor" },
+        { semi: 11, name: "7ª maior" }, { semi: 12, name: "Oitava" }
+      ];
+      var PRESETS = [
+        { name: "I – V – vi – IV (pop)", seq: [1, 5, 6, 4] },
+        { name: "IV – V – vi", seq: [4, 5, 6] },
+        { name: "vi – IV – I – V", seq: [6, 4, 1, 5] },
+        { name: "I – IV – V", seq: [1, 4, 5] },
+        { name: "ii – V – I", seq: [2, 5, 1] },
+        { name: "I – vi – IV – V", seq: [1, 6, 4, 5] }
+      ];
+
+      var state = { tonic: 0, mode: "maior" };
+      function scale() { return SCALES[state.mode]; }
+      function tonicMidi() { return 60 + state.tonic; }
+      function noteName(pc) {
+        var table = FLAT_TONICS[state.tonic] ? FLAT : SHARP;
+        return table[((pc % 12) + 12) % 12];
+      }
+      function degree(i) { /* i: 0..6 */
+        var sc = scale();
+        var root = tonicMidi() + sc.steps[i];
+        var qual = sc.quals[i];
+        var third = qual === "M" ? 4 : 3;
+        var fifth = qual === "dim" ? 6 : 7;
+        return {
+          idx: i, num: i + 1, roman: sc.romans[i], qual: qual,
+          rootMidi: root, rootName: noteName(root),
+          chordName: noteName(root) + (qual === "M" ? "" : qual === "m" ? "m" : "°"),
+          chordFull: noteName(root) + " " + QUAL_NAME[qual],
+          notes: [root, root + third, root + fifth]
+        };
+      }
+
+      /* ================= Áudio (Web Audio) ================= */
+      var actx = null, master = null;
+      function ensureAudio() {
+        if (!actx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          actx = new AC();
+          master = actx.createGain();
+          master.gain.value = 0.55;
+          master.connect(actx.destination);
+        }
+        if (actx.state === "suspended") actx.resume();
+        return actx;
+      }
+      function hz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+      function playTone(midi, when, dur) {
+        var t = when;
+        var osc = actx.createOscillator(), harm = actx.createOscillator();
+        var g = actx.createGain(), hg = actx.createGain();
+        osc.type = "triangle"; osc.frequency.value = hz(midi);
+        harm.type = "sine"; harm.frequency.value = hz(midi) * 2;
+        hg.gain.value = 0.18;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.7, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); harm.connect(hg); hg.connect(g); g.connect(master);
+        osc.start(t); harm.start(t);
+        osc.stop(t + dur + 0.05); harm.stop(t + dur + 0.05);
+      }
+      function playChordAt(midis, when, dur) {
+        for (var i = 0; i < midis.length; i++) playTone(midis[i], when + i * 0.045, dur);
+      }
+      function now() { return actx.currentTime + 0.03; }
+
+      /* ================= Elementos ================= */
+      function $(id) { return document.getElementById(id); }
+      var tonicSelect = $("tonicSelect"), tomNow = $("tomNow");
+
+      TONIC_ORDER.forEach(function (pc) {
+        var opt = document.createElement("option");
+        opt.value = pc; opt.textContent = TONIC_LABEL[pc];
+        tonicSelect.appendChild(opt);
+      });
+      tonicSelect.addEventListener("change", function () {
+        state.tonic = parseInt(tonicSelect.value, 10);
+        onKeyChange();
+      });
+      $("modeSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        state.mode = b.dataset.mode;
+        setSeg($("modeSeg"), b);
+        onKeyChange();
+      });
+      function setSeg(seg, btn) {
+        seg.querySelectorAll("button").forEach(function (x) {
+          x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+        });
+      }
+      function segValue(seg) {
+        var b = seg.querySelector('button[aria-pressed="true"]');
+        return b ? b.dataset : null;
+      }
+
+      /* ================= Aba Graus ================= */
+      var degGrid = $("degGrid");
+      function renderDegrees() {
+        degGrid.innerHTML = "";
+        for (var i = 0; i < 7; i++) {
+          (function (i) {
+            var d = degree(i);
+            var pad = document.createElement("div");
+            pad.className = "pad" + (i === 0 ? " tonic" : "");
+            var main = document.createElement("button");
+            main.type = "button"; main.className = "pad-main";
+            main.innerHTML = '<span class="roman">' + d.roman + '</span>' +
+              '<span class="chordname">' + d.chordFull + '</span>' +
+              '<span class="qual">grau ' + d.num + " · toque p/ acorde</span>";
+            main.addEventListener("click", function () {
+              ensureAudio();
+              flash(pad);
+              playChordAt(d.notes, now(), 1.6);
+            });
+            var noteBtn = document.createElement("button");
+            noteBtn.type = "button"; noteBtn.className = "pad-note";
+            noteBtn.textContent = "♪ nota " + d.rootName;
+            noteBtn.addEventListener("click", function () {
+              ensureAudio();
+              flash(pad);
+              playTone(d.rootMidi, now(), 1.4);
+            });
+            pad.appendChild(main); pad.appendChild(noteBtn);
+            degGrid.appendChild(pad);
+          })(i);
+        }
+        tomNow.innerHTML = "Tom atual: <strong>" + TONIC_LABEL[state.tonic] + " " + scale().label +
+          "</strong> — vale para graus, progressões, intervalos e jogo.";
+      }
+      function flash(el) {
+        el.classList.add("playing");
+        setTimeout(function () { el.classList.remove("playing"); }, 450);
+      }
+      var scaleTimer = null;
+      function stopScale() { if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; } }
+      $("playScaleBtn").addEventListener("click", function () {
+        ensureAudio(); stopScale();
+        var notes = [];
+        for (var i = 0; i < 7; i++) notes.push(degree(i).rootMidi);
+        notes.push(tonicMidi() + 12);
+        var pads = degGrid.children;
+        notes.forEach(function (m, k) {
+          playTone(m, now() + k * 0.42, 0.55);
+          scaleTimer = setTimeout(function () {
+            if (pads[k % 7]) flash(pads[k % 7]);
+          }, k * 420);
+        });
+      });
+      $("playScaleChordsBtn").addEventListener("click", function () {
+        ensureAudio(); stopScale();
+        var pads = degGrid.children;
+        for (var i = 0; i < 7; i++) {
+          (function (i) {
+            playChordAt(degree(i).notes, now() + i * 0.85, 0.95);
+            setTimeout(function () { if (pads[i]) flash(pads[i]); }, i * 850);
+          })(i);
+        }
+      });
+
+      /* ================= Aba Progressões ================= */
+      var prog = [4, 5, 6]; /* exemplo do pedido: IV – V – vi */
+      var progSeq = $("progSeq"), progAddGrid = $("progAddGrid"), progPlayBtn = $("progPlayBtn");
+      var bpm = 92, beatsPer = 4, playStyle = "acorde", loopOn = false;
+      var progTimer = null, progPlaying = false, progIdx = 0;
+
+      function renderProg() {
+        progSeq.innerHTML = "";
+        if (!prog.length) {
+          var hint = document.createElement("span");
+          hint.className = "empty-hint";
+          hint.textContent = "Sequência vazia — adicione graus abaixo ou use uma progressão pronta.";
+          progSeq.appendChild(hint);
+        }
+        prog.forEach(function (num, pos) {
+          var d = degree(num - 1);
+          var chip = document.createElement("span");
+          chip.className = "chip"; chip.dataset.pos = pos;
+          chip.innerHTML = d.roman + " <small>" + d.chordName + "</small>";
+          var x = document.createElement("button");
+          x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remover grau " + num);
+          x.addEventListener("click", function () { stopProg(); prog.splice(pos, 1); renderProg(); });
+          chip.appendChild(x);
+          progSeq.appendChild(chip);
+        });
+        progPlayBtn.disabled = !prog.length;
+      }
+      function renderProgAdd() {
+        progAddGrid.innerHTML = "";
+        for (var i = 0; i < 7; i++) {
+          (function (i) {
+            var d = degree(i);
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "add-btn";
+            b.innerHTML = d.num + " · " + d.roman + "<small>" + d.chordName + "</small>";
+            b.addEventListener("click", function () { prog.push(d.num); renderProg(); });
+            progAddGrid.appendChild(b);
+          })(i);
+        }
+      }
+      var presetRow = $("presetRow");
+      PRESETS.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "btn"; b.textContent = p.name;
+        b.addEventListener("click", function () { stopProg(); prog = p.seq.slice(); renderProg(); });
+        presetRow.appendChild(b);
+      });
+      $("progClearBtn").addEventListener("click", function () { stopProg(); prog = []; renderProg(); });
+      $("bpmRange").addEventListener("input", function () {
+        bpm = parseInt(this.value, 10);
+        $("bpmOut").textContent = bpm + " BPM";
+      });
+      $("beatsSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        beatsPer = parseInt(b.dataset.beats, 10); setSeg($("beatsSeg"), b);
+      });
+      $("styleSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        playStyle = b.dataset.style; setSeg($("styleSeg"), b);
+      });
+      $("loopSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        loopOn = b.dataset.loop === "on"; setSeg($("loopSeg"), b);
+      });
+
+      function chordDur() { return beatsPer * 60 / bpm; }
+      function playProgChord(d, durSec) {
+        var t = now();
+        if (playStyle === "arpejo") {
+          var seq = [d.notes[0], d.notes[1], d.notes[2], d.notes[0] + 12];
+          var step = durSec / seq.length;
+          seq.forEach(function (m, k) { playTone(m, t + k * step, Math.min(step * 1.6, 1.1)); });
+        } else {
+          playChordAt(d.notes, t, durSec * 0.95);
+          playTone(d.notes[0] - 12, t, durSec * 0.95); /* baixo na fundamental */
+        }
+      }
+      function highlightChip() {
+        progSeq.querySelectorAll(".chip").forEach(function (c, k) {
+          c.classList.toggle("playing", progPlaying && k === progIdx);
+        });
+      }
+      function progStep() {
+        if (!progPlaying) return;
+        if (progIdx >= prog.length) {
+          if (loopOn) { progIdx = 0; } else { stopProg(); return; }
+        }
+        var d = degree(prog[progIdx] - 1);
+        playProgChord(d, chordDur());
+        highlightChip();
+        progIdx++;
+        progTimer = setTimeout(progStep, chordDur() * 1000);
+      }
+      function stopProg() {
+        progPlaying = false;
+        if (progTimer) { clearTimeout(progTimer); progTimer = null; }
+        progPlayBtn.textContent = "▶ Tocar progressão";
+        highlightChip();
+      }
+      progPlayBtn.addEventListener("click", function () {
+        if (progPlaying) { stopProg(); return; }
+        if (!prog.length) return;
+        ensureAudio();
+        progPlaying = true; progIdx = 0;
+        progPlayBtn.textContent = "⏹ Parar";
+        progStep();
+      });
+
+      /* ================= Aba Intervalos ================= */
+      var intDir = "asc", intGrid = $("intGrid"), intReveal = $("intReveal");
+      $("dirSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        intDir = b.dataset.dir; setSeg($("dirSeg"), b);
+      });
+      function playInterval(semi, dir) {
+        ensureAudio();
+        var base = tonicMidi(), t = now();
+        if (dir === "harm") {
+          playTone(base, t, 1.5); playTone(base + semi, t, 1.5);
+        } else if (dir === "desc") {
+          playTone(base, t, 0.8); playTone(base - semi, t + 0.55, 1.3);
+        } else {
+          playTone(base, t, 0.8); playTone(base + semi, t + 0.55, 1.3);
+        }
+      }
+      INTERVALS.forEach(function (iv) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "int-btn";
+        b.innerHTML = iv.name + "<small>" + iv.semi + (iv.semi === 1 ? " semitom" : " semitons") + "</small>";
+        b.addEventListener("click", function () {
+          flash(b);
+          intReveal.textContent = "";
+          playInterval(iv.semi, intDir);
+        });
+        intGrid.appendChild(b);
+      });
+      $("intRandomBtn").addEventListener("click", function () {
+        var iv = INTERVALS[Math.floor(Math.random() * INTERVALS.length)];
+        playInterval(iv.semi, intDir);
+        intReveal.textContent = "Tocando… pense antes de olhar!";
+        setTimeout(function () {
+          intReveal.textContent = "Era: " + iv.name + " a partir de " + noteName(tonicMidi()) + ".";
+        }, 1600);
+      });
+
+      /* ================= Jogo: qual é o grau? ================= */
+      var game = {
+        active: false, target: -1, triesThisRound: 0,
+        score: 0, roundsDone: 0, roundsRight: 0, totalTries: 0, streak: 0, diff: 5
+      };
+      var guessGrid = $("guessGrid"), gameFeedback = $("gameFeedback");
+      $("diffSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        game.diff = parseInt(b.dataset.diff, 10); setSeg($("diffSeg"), b);
+        renderGuessButtons();
+      });
+      function renderGuessButtons() {
+        guessGrid.innerHTML = "";
+        for (var i = 0; i < game.diff; i++) {
+          (function (i) {
+            var d = degree(i);
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "guess-btn"; b.dataset.deg = i;
+            b.innerHTML = '<span class="num">' + d.num + '</span><span class="rom">' + d.roman + "</span>";
+            b.addEventListener("click", function () { guessDegree(i, b); });
+            guessGrid.appendChild(b);
+          })(i);
+        }
+      }
+      function playGameSound() {
+        ensureAudio();
+        var t = now();
+        playTone(tonicMidi(), t, 0.85);
+        playTone(degree(game.target).rootMidi, t + 0.75, 1.5);
+      }
+      function newRound() {
+        game.target = Math.floor(Math.random() * game.diff);
+        game.triesThisRound = 0;
+        game.active = true;
+        renderGuessButtons();
+        gameFeedback.className = "feedback";
+        gameFeedback.textContent = "Ouvindo " + TONIC_LABEL[state.tonic] + " " + scale().label +
+          ": tônica primeiro, depois a nota misteriosa. Que grau é?";
+        $("gameReplayBtn").disabled = false;
+        $("gameNextBtn").hidden = true;
+        playGameSound();
+      }
+      function updateGameStats() {
+        $("stScore").textContent = game.score;
+        $("stHits").textContent = game.roundsRight + "/" + game.roundsDone;
+        $("stTries").textContent = game.totalTries;
+        $("stStreak").textContent = game.streak;
+      }
+      function guessDegree(i, btn) {
+        if (!game.active) {
+          gameFeedback.className = "feedback bad";
+          gameFeedback.textContent = "Aperte “Novo som” para começar a rodada.";
+          return;
+        }
+        game.totalTries++;
+        if (i === game.target) {
+          var pts = game.triesThisRound === 0 ? 100 : game.triesThisRound === 1 ? 60 : 30;
+          game.score += pts;
+          game.roundsDone++; game.roundsRight++; game.streak++;
+          game.active = false;
+          btn.classList.add("right");
+          guessGrid.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          var d = degree(game.target);
+          gameFeedback.className = "feedback good";
+          gameFeedback.textContent = "Isso! Era o grau " + d.num + " (" + d.roman + ") — nota " +
+            d.rootName + ", acorde " + d.chordFull + ". +" + pts + " pontos.";
+          $("gameNextBtn").hidden = false;
+          playChordAt(d.notes, now(), 1.4);
+        } else {
+          game.triesThisRound++;
+          game.streak = 0;
+          btn.classList.add("wrong", "shake");
+          btn.disabled = true;
+          setTimeout(function () { btn.classList.remove("shake"); }, 550);
+          gameFeedback.className = "feedback bad";
+          gameFeedback.textContent = "Não é o grau " + (i + 1) + ". Ouve de novo e tenta outra vez!";
+        }
+        updateGameStats();
+      }
+      $("gameNewBtn").addEventListener("click", newRound);
+      $("gameNextBtn").addEventListener("click", newRound);
+      $("gameReplayBtn").addEventListener("click", function () { if (game.target >= 0) playGameSound(); });
+      $("gameTonicBtn").addEventListener("click", function () {
+        ensureAudio();
+        playChordAt(degree(0).notes, now(), 1.5);
+      });
+      $("gameResetBtn").addEventListener("click", function () {
+        game.score = 0; game.roundsDone = 0; game.roundsRight = 0;
+        game.totalTries = 0; game.streak = 0; game.active = false; game.target = -1;
+        renderGuessButtons();
+        $("gameReplayBtn").disabled = true;
+        $("gameNextBtn").hidden = true;
+        gameFeedback.className = "feedback";
+        gameFeedback.textContent = "Placar zerado. Aperte “Novo som” para começar.";
+        updateGameStats();
+      });
+
+      /* ================= Jogo: maior ou menor? ================= */
+      var q = { active: false, target: null, score: 0, done: 0, right: 0, streak: 0 };
+      var qFeedback = $("qFeedback");
+      function playQChord() {
+        ensureAudio();
+        var root = tonicMidi();
+        var third = q.target === "M" ? 4 : 3;
+        playChordAt([root, root + third, root + 7], now(), 1.7);
+      }
+      function newQRound() {
+        q.target = Math.random() < 0.5 ? "M" : "m";
+        q.active = true;
+        $("qBtnMaior").className = "guess-btn";
+        $("qBtnMenor").className = "guess-btn";
+        $("qBtnMaior").disabled = false; $("qBtnMenor").disabled = false;
+        qFeedback.className = "feedback";
+        qFeedback.textContent = "Ouvindo um acorde de " + noteName(tonicMidi()) + "… maior ou menor?";
+        $("qReplayBtn").disabled = false;
+        $("qNextBtn").hidden = true;
+        playQChord();
+      }
+      function guessQuality(pick, btn) {
+        if (!q.active) {
+          qFeedback.className = "feedback bad";
+          qFeedback.textContent = "Aperte “Novo acorde” para começar.";
+          return;
+        }
+        q.done++;
+        if (pick === q.target) {
+          q.score += 100; q.right++; q.streak++;
+          btn.classList.add("right");
+          qFeedback.className = "feedback good";
+          qFeedback.textContent = "Isso! Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") + ". +100 pontos.";
+        } else {
+          q.streak = 0;
+          btn.classList.add("wrong", "shake");
+          setTimeout(function () { btn.classList.remove("shake"); }, 550);
+          qFeedback.className = "feedback bad";
+          qFeedback.textContent = "Quase! Era " + noteName(tonicMidi()) + " " + (q.target === "M" ? "maior" : "menor") +
+            " — o " + (q.target === "M" ? "maior soa mais “aberto e alegre”, o menor mais “fechado e triste”." : "menor soa mais “fechado e triste”, o maior mais “aberto e alegre”.");
+        }
+        q.active = false;
+        $("qBtnMaior").disabled = true; $("qBtnMenor").disabled = true;
+        $("qScore").textContent = q.score;
+        $("qHits").textContent = q.right + "/" + q.done;
+        $("qStreak").textContent = q.streak;
+        $("qNextBtn").hidden = false;
+      }
+      $("qBtnMaior").addEventListener("click", function () { guessQuality("M", this); });
+      $("qBtnMenor").addEventListener("click", function () { guessQuality("m", this); });
+      $("qNewBtn").addEventListener("click", newQRound);
+      $("qNextBtn").addEventListener("click", newQRound);
+      $("qReplayBtn").addEventListener("click", function () { if (q.target) playQChord(); });
+
+      /* ================= Troca de tom/modo ================= */
+      function onKeyChange() {
+        stopProg(); stopScale();
+        game.active = false; game.target = -1;
+        $("gameReplayBtn").disabled = true;
+        $("gameNextBtn").hidden = true;
+        gameFeedback.className = "feedback";
+        gameFeedback.textContent = "Tom mudou para " + TONIC_LABEL[state.tonic] + " " + scale().label + ". Aperte “Novo som” para jogar.";
+        q.active = false; q.target = null;
+        $("qReplayBtn").disabled = true;
+        $("qNextBtn").hidden = true;
+        renderDegrees();
+        renderProg();
+        renderProgAdd();
+        renderGuessButtons();
+      }
+
+      /* ================= Abas ================= */
+      var tabs = { graus: $("tab-graus"), progressoes: $("tab-progressoes"), intervalos: $("tab-intervalos"), jogo: $("tab-jogo") };
+      document.querySelector(".tabbar").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        document.querySelectorAll(".tabbar button").forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        Object.keys(tabs).forEach(function (k) { tabs[k].hidden = k !== b.dataset.tab; });
+        window.scrollTo(0, 0);
+      });
+
+      /* ================= Início ================= */
+      renderDegrees();
+      renderProg();
+      renderProgAdd();
+      renderGuessButtons();
+      updateGameStats();
+    </script>
+  </body>
+</html>
