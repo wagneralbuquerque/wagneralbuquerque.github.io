@@ -58,7 +58,7 @@
       button, select, input { font: inherit; color: inherit; }
       button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
       button, select, .chip, .tog { -webkit-tap-highlight-color: transparent; }
-      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 118px; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 4px; }
       .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; max-width: 62ch; }
       .panel {
@@ -219,22 +219,20 @@
       .summary-pill strong { color: var(--green); font-weight: 600; }
       .summary-pill:hover { border-color: var(--green); }
       .tab-panel[hidden] { display: none; }
-      .tabbar {
-        position: fixed; left: 50%; transform: translateX(-50%);
-        bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        width: min(560px, calc(100% - 20px)); z-index: 40;
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-        background: #0a0a0a; border: 1px solid var(--line); border-radius: 14px; padding: 5px;
+      /* Menu de rodapé no mesmo estilo do Treino de Percepção Musical */
+      nav.tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: #000; border-top: 1px solid var(--line);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
+      .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
       .tabbar button {
-        border: 0; background: transparent; color: var(--muted); cursor: pointer;
-        border-radius: 10px; padding: 7px 2px 6px; min-height: 3.4rem;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-        font-size: 0.74rem; font-weight: 600; letter-spacing: 0.02em;
+        border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500;
+        font-size: 0.88rem; padding: 14px 2px; min-height: 56px; cursor: pointer;
       }
-      .tabbar button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      .tabbar button[aria-selected="true"] { background: var(--green); color: #000; }
-      .tabbar button:focus-visible, .mode-card:focus-visible, .summary-pill:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      .tabbar button[aria-selected="true"] { color: var(--green); font-weight: 600; box-shadow: inset 0 2px 0 var(--green); }
+      .tabbar button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+      .mode-card:focus-visible, .summary-pill:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
       .panel-title { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 4px; }
       .panel-intro { color: var(--muted); font-size: 0.92rem; line-height: 1.55; margin: 0 0 16px; max-width: 64ch; }
       .panel-intro strong { color: var(--ink); font-weight: 600; }
@@ -298,7 +296,7 @@
       .board-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #333 transparent; }
       .board-hint { display: none; }
       @media (max-width: 720px) {
-        .wrap { padding: 14px 10px calc(108px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .wrap { padding: 14px 10px calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         h1 { font-size: 1.15rem; }
         .sub { font-size: 0.88rem; margin-bottom: 12px; }
         .panel { padding: 12px; border-radius: 8px; margin-bottom: 10px; }
@@ -349,18 +347,12 @@
       </div>
 
       <nav class="tabbar" role="tablist" aria-label="Telas do app">
-        <button type="button" role="tab" id="tab-treinar" data-tab="treinar" aria-selected="true" aria-controls="panel-treinar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Treinar</span>
-        </button>
-        <button type="button" role="tab" id="tab-escala" data-tab="escala" aria-selected="false" aria-controls="panel-escala" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>Escala</span>
-        </button>
-        <button type="button" role="tab" id="tab-ciclos" data-tab="ciclos" aria-selected="false" aria-controls="panel-ciclos" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg><span>Ciclos</span>
-        </button>
-        <button type="button" role="tab" id="tab-guia" data-tab="guia" aria-selected="false" aria-controls="panel-guia" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5z"/><path d="M5 4v16"/><path d="M9 8h6M9 12h6"/></svg><span>Guia</span>
-        </button>
+        <div class="tabbar-inner">
+          <button type="button" role="tab" id="tab-treinar" data-tab="treinar" aria-selected="true" aria-controls="panel-treinar">Treinar</button>
+          <button type="button" role="tab" id="tab-escala" data-tab="escala" aria-selected="false" aria-controls="panel-escala" tabindex="-1">Escala</button>
+          <button type="button" role="tab" id="tab-ciclos" data-tab="ciclos" aria-selected="false" aria-controls="panel-ciclos" tabindex="-1">Ciclos</button>
+          <button type="button" role="tab" id="tab-guia" data-tab="guia" aria-selected="false" aria-controls="panel-guia" tabindex="-1">Guia</button>
+        </div>
       </nav>
 
       <div class="tab-panel" id="panel-treinar" role="tabpanel" aria-labelledby="tab-treinar">
