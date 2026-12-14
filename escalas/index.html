@@ -58,7 +58,7 @@
       button, select, input { font: inherit; color: inherit; }
       button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
       button, select, .chip, .tog { -webkit-tap-highlight-color: transparent; }
-      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px calc(196px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 4px; }
       .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; max-width: 62ch; }
       .panel {
@@ -136,17 +136,16 @@
       #board .note { cursor: pointer; }
       #board .note circle.face { fill: var(--note-fill); stroke: #3f3f3f; stroke-width: 1; transition: opacity 0.15s; }
       #board .note text { fill: var(--note-ink); font-family: "IBM Plex Mono", monospace; font-weight: 500; pointer-events: none; }
-      #board .note.root circle.face { fill: var(--green); stroke: var(--green); }
-      #board .note.root text { fill: #000; font-weight: 600; }
-      #board .note.dim { opacity: 0.07; }
-      #board .note.dim text { opacity: 0; }
-      /* desenho ativo: notas grandes, anel verde forte e halo — impossível confundir */
+      /* Só as notas que serão tocadas aparecem no braço, todas iguais —
+         a tônica não tem cor diferente. Conforme a escala sobe, cada nota
+         tocada fica pintada de verde (done); a que está soando fica branca. */
       #board .note circle.halo { fill: var(--green); opacity: 0.22; }
-      #board .note.root circle.halo { opacity: 0.38; }
       #board .note.inwin circle.face { fill: #0e2f1c; stroke: var(--green); stroke-width: 2.4; }
       #board .note.inwin text { fill: #ffffff; font-weight: 700; }
-      #board .note.inwin.root circle.face { fill: var(--green); stroke: #e2ffec; stroke-width: 2; }
-      #board .note.inwin.root text { fill: #000; font-weight: 700; }
+      #board .note.done circle.halo { opacity: 0.34; }
+      #board .note.done circle.face { fill: var(--green); stroke: var(--green); stroke-width: 2.4; }
+      #board .note.done text { fill: #000; font-weight: 700; }
+      #board .note.now circle.halo { opacity: 0.45; }
       #board .note.now circle.face { fill: #fff; stroke: var(--green); stroke-width: 2.5; }
       #board .note.now text { fill: #000; }
       #board .note.now { opacity: 1; }
@@ -225,7 +224,7 @@
         background: #000; border-top: 1px solid var(--line);
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .tabbar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); }
       .tabbar button {
         border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500;
         font-size: 0.88rem; padding: 14px 2px; min-height: 56px; cursor: pointer;
@@ -274,6 +273,33 @@
       }
       .quick-next[hidden] { display: none; }
       .tog:disabled { opacity: 0.42; cursor: not-allowed; }
+      /* ===== Play sempre à mão: barra fixa acima do menu de rodapé =====
+         Ajustar escala, tônica, posição ou ciclo é rolar a mesma tela —
+         o Tocar e o BPM acompanham, sem ir e voltar entre telas. */
+      .sticky-transport {
+        position: fixed; left: 50%; transform: translateX(-50%);
+        bottom: calc(65px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: min(1028px, calc(100% - 32px)); z-index: 39;
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: #000; border: 1px solid var(--green); border-radius: 8px; padding: 10px;
+      }
+      .sticky-transport .play-btn { flex: 1 1 180px; justify-content: center; min-height: 3.4rem; }
+      /* Reset sempre à mão, ao lado do Tocar: volta ao ponto de partida
+         do exercício (tom, desenho e etapa do ciclo) sem rolar a página. */
+      .reset-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none;
+        border: 1px solid var(--green); background: transparent; color: var(--green);
+        border-radius: 6px; padding: 12px 16px; min-height: 3.4rem;
+        font-weight: 650; font-size: 0.98rem; cursor: pointer; white-space: nowrap;
+      }
+      .reset-btn:hover, .reset-btn:active { background: var(--green-dim); }
+      .reset-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      .reset-btn .reset-root { color: var(--ink); font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .sticky-bpm { display: flex; align-items: center; gap: 8px; flex: none; }
+      .sticky-transport .bpm-val { min-width: 76px; }
+      .sticky-transport .quick-next { margin-left: 0; flex: 1 1 auto; min-height: 2.9rem; }
+      .tips a { color: var(--green); }
+      .scroll-anchor { scroll-margin-top: 14px; }
       @media (max-width: 720px) {
         .app-head { margin-bottom: 10px; }
         .summary-pill { margin-left: 0; width: 100%; border-radius: 8px; font-size: 0.8rem; }
@@ -296,7 +322,13 @@
       .board-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #333 transparent; }
       .board-hint { display: none; }
       @media (max-width: 720px) {
-        .wrap { padding: 14px 10px calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .wrap { padding: 14px 10px calc(252px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .sticky-transport { width: calc(100% - 16px); padding: 8px; gap: 8px; }
+        .sticky-transport .play-btn { width: auto; flex: 1 1 120px; min-height: 3.4rem; font-size: 1.05rem; padding: 12px 14px; }
+        .reset-btn { min-height: 3.4rem; padding: 12px 13px; font-size: 0.95rem; }
+        .sticky-transport .quick-next { flex: 1 1 120px; }
+        .sticky-transport .bpm-val { min-width: 62px; font-size: 1.3rem; }
+        .sticky-transport .step-btn { width: 2.7rem; height: 2.7rem; }
         h1 { font-size: 1.15rem; }
         .sub { font-size: 0.88rem; margin-bottom: 12px; }
         .panel { padding: 12px; border-radius: 8px; margin-bottom: 10px; }
@@ -343,14 +375,12 @@
     <main class="wrap">
       <div class="app-head">
         <h1>Treino de escalas</h1>
-        <button type="button" class="summary-pill" id="summaryPill" title="Ajustar escala, tônica e posição"><span id="summaryLine">—</span> ›</button>
+        <button type="button" class="summary-pill" id="summaryPill" title="Ir para os ajustes do treino, logo abaixo"><span id="summaryLine">—</span> · ajustar ↓</button>
       </div>
 
       <nav class="tabbar" role="tablist" aria-label="Telas do app">
         <div class="tabbar-inner">
           <button type="button" role="tab" id="tab-treinar" data-tab="treinar" aria-selected="true" aria-controls="panel-treinar">Treinar</button>
-          <button type="button" role="tab" id="tab-escala" data-tab="escala" aria-selected="false" aria-controls="panel-escala" tabindex="-1">Escala</button>
-          <button type="button" role="tab" id="tab-ciclos" data-tab="ciclos" aria-selected="false" aria-controls="panel-ciclos" tabindex="-1">Ciclos</button>
           <button type="button" role="tab" id="tab-guia" data-tab="guia" aria-selected="false" aria-controls="panel-guia" tabindex="-1">Guia</button>
         </div>
       </nav>
@@ -360,12 +390,11 @@
         <span class="txt" id="installTxt">Instale o app na tela inicial para abrir em tela cheia e treinar a qualquer hora.</span>
         <button type="button" class="install-btn" id="installBtn">Instalar app</button>
       </div>
-<section class="stage" aria-label="Braço do instrumento">
+<section class="stage scroll-anchor" id="palcoTreino" aria-label="Braço do instrumento">
         <div class="caged-banner" id="cagedBanner">
           <div class="cb-top">
             <span class="cb-tag" id="cbTag">CAGED</span>
             <span class="cb-name" id="posName">Braço inteiro</span>
-            <button type="button" class="quick-next" id="quickNextBtn" hidden>Próximo tom</button>
           </div>
           <div class="cb-sub" id="posSub"></div>
           <div class="cb-dots" id="cbDots" aria-hidden="true"></div>
@@ -376,11 +405,11 @@
           <div class="board-scroll">
             <svg id="board" role="img" aria-label="Diagrama do braço do instrumento com as notas da escala"></svg>
           </div>
-          <p class="board-hint">O braço rola sozinho e centraliza a posição atual · toque numa nota para ouvir o som.</p>
+          <p class="board-hint">Só aparecem as notas que serão tocadas, e elas pintam conforme a escala sobe · toque numa nota para ouvir o som.</p>
         </div>
         <div class="readout">
           <div class="now-note idle" id="nowNote">—</div>
-          <div class="now-meta" id="nowMeta">Aperte <strong>Tocar</strong> e acompanhe com seu instrumento.<br />As notas da posição escolhida acendem no braço.</div>
+          <div class="now-meta" id="nowMeta">Aperte <strong>Tocar</strong> e acompanhe com seu instrumento.<br />Só as notas que serão tocadas aparecem no braço — e pintam conforme você sobe.</div>
           <div class="progress">
             <div class="bar"><i id="progFill"></i></div>
             <div class="cap" id="progCap">0 notas</div>
@@ -389,40 +418,29 @@
         </div>
       </section>
 
-      <section class="panel transport-panel" aria-label="Transporte e andamento">
-        <div class="transport">
-          <div>
-            <button type="button" class="play-btn" id="playBtn">
-              <svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
-              <span id="playLabel">Tocar</span>
-            </button>
+      <section class="panel transport-panel" aria-label="Andamento e som">
+        <h2 class="panel-title">Andamento e som</h2>
+        <p class="panel-intro">Os botões <strong>Tocar</strong> e <strong>Reset</strong> e o BPM ficam fixos logo acima do menu, sempre à mão enquanto você ajusta o treino aqui embaixo. Errou no meio do ciclo? O <strong>Reset</strong> volta na hora ao tom, ao desenho e à etapa onde o exercício começou — sem rolar a página para procurar a tônica de novo.</p>
+        <div class="field" style="margin-bottom:12px">
+          <span class="lab">Andamento</span>
+          <div class="bpm-row">
+            <input type="range" id="bpmRange" min="40" max="200" step="1" value="80" aria-label="Batidas por minuto" />
           </div>
-          <div>
-            <div class="field" style="margin-bottom:12px">
-              <span class="lab">Andamento</span>
-              <div class="bpm-row">
-                <button type="button" class="step-btn" id="bpmDown" aria-label="Diminuir BPM">−</button>
-                <input type="range" id="bpmRange" min="40" max="200" step="1" value="80" aria-label="Batidas por minuto" />
-                <button type="button" class="step-btn" id="bpmUp" aria-label="Aumentar BPM">+</button>
-                <div class="bpm-val"><span id="bpmVal">80</span> <small>BPM</small></div>
-              </div>
+        </div>
+        <div class="grid" style="gap:10px 18px">
+          <div class="field">
+            <span class="lab">Notas por tempo</span>
+            <div class="seg" id="subSeg" role="group" aria-label="Notas por tempo">
+              <button type="button" data-v="1" aria-pressed="false">1</button>
+              <button type="button" data-v="2" aria-pressed="true">2</button>
+              <button type="button" data-v="3" aria-pressed="false">3</button>
+              <button type="button" data-v="4" aria-pressed="false">4</button>
             </div>
-            <div class="grid" style="gap:10px 18px">
-              <div class="field">
-                <span class="lab">Notas por tempo</span>
-                <div class="seg" id="subSeg" role="group" aria-label="Notas por tempo">
-                  <button type="button" data-v="1" aria-pressed="false">1</button>
-                  <button type="button" data-v="2" aria-pressed="true">2</button>
-                  <button type="button" data-v="3" aria-pressed="false">3</button>
-                  <button type="button" data-v="4" aria-pressed="false">4</button>
-                </div>
-              </div>
-              <div class="field">
-                <span class="lab">Volume</span>
-                <div class="vol">
-                  <input type="range" id="volRange" min="0" max="100" step="1" value="80" aria-label="Volume" style="flex:1" />
-                </div>
-              </div>
+          </div>
+          <div class="field">
+            <span class="lab">Volume</span>
+            <div class="vol">
+              <input type="range" id="volRange" min="0" max="100" step="1" value="80" aria-label="Volume" style="flex:1" />
             </div>
           </div>
         </div>
@@ -432,20 +450,31 @@
         </div>
       </section>
 
+      <div class="sticky-transport" aria-label="Tocar, reset e andamento">
+        <button type="button" class="play-btn" id="playBtn">
+          <svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+          <span id="playLabel">Tocar</span>
+        </button>
+        <button type="button" class="reset-btn" id="resetBtn" title="Voltar ao ponto de partida do exercício"><span aria-hidden="true">↺</span> Reset <span class="reset-root" id="resetRoot"></span></button>
+        <div class="sticky-bpm">
+          <button type="button" class="step-btn" id="bpmDown" aria-label="Diminuir BPM">−</button>
+          <div class="bpm-val"><span id="bpmVal">80</span> <small>BPM</small></div>
+          <button type="button" class="step-btn" id="bpmUp" aria-label="Aumentar BPM">+</button>
+        </div>
+        <button type="button" class="quick-next" id="quickNextBtn" hidden>Próximo tom</button>
       </div>
 
-      <div class="tab-panel" id="panel-escala" role="tabpanel" aria-labelledby="tab-escala" hidden>
-      <section class="panel" aria-label="Escolha da escala">
-        <h2 class="panel-title">Escala e posição</h2>
-        <p class="panel-intro">Instrumento, escala, tônica e desenho. O ciclo de tons fica na tela <strong>Ciclos</strong>.</p>
+      <section class="panel scroll-anchor" id="ajustesTreino" aria-label="Ajustar o treino">
+        <h2 class="panel-title">Ajustar treino</h2>
+        <p class="panel-intro">Tônica, desenho e escala aqui mesmo, logo abaixo do braço — sem sair da tela de tocar. Suas escolhas ficam salvas neste aparelho e voltam ao abrir o app, para retomar o treino de onde parou.</p>
         <div class="grid">
           <div class="field full">
-            <span class="lab">Instrumento</span>
-            <div class="seg" id="instSeg" role="group" aria-label="Instrumento">
-              <button type="button" data-v="guitar" aria-pressed="true">Guitarra · 6 cordas</button>
-              <button type="button" data-v="bass4" aria-pressed="false">Contrabaixo · 4 cordas</button>
-              <button type="button" data-v="bass5" aria-pressed="false">Contrabaixo · 5 cordas</button>
-            </div>
+            <span class="lab" id="rootLab">Tônica</span>
+            <div class="chips" id="rootChips" role="group" aria-labelledby="rootLab"></div>
+          </div>
+          <div class="field full">
+            <span class="lab" id="posLab">Posição · sistema CAGED</span>
+            <div class="chips" id="posChips" role="group" aria-labelledby="posLab"></div>
           </div>
           <div class="field">
             <label for="familySel">Família</label>
@@ -454,10 +483,6 @@
           <div class="field">
             <label for="scaleSel">Escala / modo</label>
             <select id="scaleSel"></select>
-          </div>
-          <div class="field full">
-            <span class="lab" id="rootLab">Tônica</span>
-            <div class="chips" id="rootChips" role="group" aria-labelledby="rootLab"></div>
           </div>
           <div class="field">
             <span class="lab">O que tocar</span>
@@ -475,6 +500,14 @@
               <button type="button" data-v="down" aria-pressed="false">Só desce</button>
             </div>
           </div>
+          <div class="field full">
+            <span class="lab">Instrumento</span>
+            <div class="seg" id="instSeg" role="group" aria-label="Instrumento">
+              <button type="button" data-v="guitar" aria-pressed="true">Guitarra · 6 cordas</button>
+              <button type="button" data-v="bass4" aria-pressed="false">Contrabaixo · 4 cordas</button>
+              <button type="button" data-v="bass5" aria-pressed="false">Contrabaixo · 5 cordas</button>
+            </div>
+          </div>
           <div class="field">
             <span class="lab">Rótulos no braço</span>
             <div class="seg" id="labelSeg" role="group" aria-label="Rótulos no braço">
@@ -482,19 +515,12 @@
               <button type="button" data-v="degree" aria-pressed="false">Graus</button>
             </div>
           </div>
-          <div class="field full">
-            <span class="lab" id="posLab">Posição · sistema CAGED</span>
-            <div class="chips" id="posChips" role="group" aria-labelledby="posLab"></div>
-          </div>
         </div>
       </section>
 
-      </div>
-
-      <div class="tab-panel" id="panel-ciclos" role="tabpanel" aria-labelledby="tab-ciclos" hidden>
-      <section class="panel" aria-label="Ciclos de tons">
+      <section class="panel scroll-anchor" id="ciclosTreino" aria-label="Ciclos de tons">
         <h2 class="panel-title">Ciclos de tons</h2>
-        <p class="panel-intro">Passe pelos <strong>12 tons</strong> pulando de quarta em quarta ou de quinta em quinta. A cada volta completa, o tom avança sozinho — e você escolhe <strong>como</strong> ele troca: no mesmo desenho, na mesma região do braço, ou entrando pela nota mais próxima da sua mão.</p>
+        <p class="panel-intro">Passe pelos <strong>12 tons</strong> pulando de quarta em quarta ou de quinta em quinta. A cada volta completa o tom avança sozinho, <strong>sem pausa nem contagem</strong> entre um tom e outro — a primeira nota do tom novo entra logo em seguida à última do anterior. E você escolhe <strong>como</strong> ele troca: no mesmo desenho, na mesma região do braço, ou entrando pela nota mais próxima da sua mão.</p>
         <div class="grid">
           <div class="field full">
             <span class="lab">Ciclo · passar por todos os tons</span>
@@ -513,11 +539,11 @@
             <div class="mode-cards" id="strategySeg" role="group" aria-label="Como trocar de tom">
               <button type="button" class="mode-card" data-v="classic" aria-pressed="true">
                 <span class="mc-top"><span class="mc-name">Clássico</span><span class="mc-tag">Como era</span></span>
-                <span class="mc-desc">Mantém <strong>o mesmo desenho</strong> no tom novo (Forma E continua Forma E), mesmo que ele caia longe da região onde você estava. Começa do início padrão do desenho.</span>
+                <span class="mc-desc">Mantém <strong>o mesmo desenho</strong> no tom novo (Forma E continua Forma E), mesmo que ele caia longe da região onde você estava. Toca a escala inteira desde a <strong>nota mais grave do desenho</strong>.</span>
               </button>
               <button type="button" class="mode-card" data-v="region" aria-pressed="false">
                 <span class="mc-top"><span class="mc-name">Por regiões</span><span class="mc-tag">Novo</span></span>
-                <span class="mc-desc">Mantém você <strong>na região onde você já estava</strong>: em cada tom novo, toca o desenho mais próximo dessa região — a mão quase não se mexe, tom após tom. Começa na <strong>tônica mais próxima</strong> da sua posição.</span>
+                <span class="mc-desc">Mantém você <strong>na região onde você já estava</strong>: em cada tom novo, toca o desenho mais próximo dessa região — a mão quase não se mexe, tom após tom. E toca a <strong>escala inteira do desenho</strong>: começa da <strong>nota mais grave do shape</strong>, lá no misão, sobe até a mais aguda e desce completa de volta, sem deixar as notas graves de fora.</span>
               </button>
               <button type="button" class="mode-card" data-v="proximity" aria-pressed="false">
                 <span class="mc-top"><span class="mc-name">Proximidade</span><span class="mc-tag">Avançado</span></span>
@@ -546,7 +572,7 @@
       <div class="tab-panel" id="panel-guia" role="tabpanel" aria-labelledby="tab-guia" hidden>
       <section class="panel" aria-label="Sobre a escala">
         <h2 class="panel-title">Sobre esta escala</h2>
-        <p class="panel-intro">Notas, fórmula em graus e o arpejo da tônica — atualiza junto com a tela <strong>Escala</strong>.</p>
+        <p class="panel-intro">Notas, fórmula em graus e o arpejo da tônica — atualiza junto com os ajustes na tela <strong>Treinar</strong>.</p>
         <div class="info-grid">
           <div>
             <h3>Notas da escala</h3>
@@ -567,13 +593,15 @@
         <div class="field" style="margin-bottom:8px"><span class="lab">Como dominar o braço</span></div>
         <ul class="tips">
           <li><strong>Uma posição por vez:</strong> fique numa forma do CAGED até tocar limpo, sem olhar para as mãos. Depois ligue as posições vizinhas subindo e descendo sem parar.</li>
+          <li><strong>Desenhos CAGED refeitos, sem pular nota:</strong> cada forma é uma janela de <strong>5 casas</strong> em volta do acorde de mesmo nome — Formas C e G com a tônica na última casa da janela (5ª e 6ª corda), Formas A, E e D com a tônica na 2ª casa (5ª, 6ª e 4ª corda), na ordem C → A → G → E → D subindo o braço. Em Sol maior: Forma E nas casas 2–6, D 4–8, C 6–10, A 9–13 e G 11–15. A janela de 5 casas é o que garante a sequência completa: com 4 casas, uma nota da escala caía entre uma corda e outra e era pulada (era o caso da Forma G em Sol, que perdia o Fá♯). Quando o desenho cairia antes da pestana, ele aparece uma oitava acima com a mesma digitação móvel — Forma G em Sol nas casas 11–15, Forma C em Dó também 11–15, Forma A em Lá 11–15. Conferido nota a nota contra a tabela das <a href="https://www.fretwizard.net/major-scale" target="_blank" rel="noopener">5 posições da escala maior</a> em Dó e em Sol, transposta para os 12 tons e para todas as escalas do app.</li>
+          <li><strong>Errou, volta pro início:</strong> o botão <strong>Reset</strong>, fixo ao lado do Tocar, retorna ao ponto de partida do exercício — o tom, o desenho/região e a etapa do ciclo de quartas ou quintas onde você começou — e recomeça a volta dali. Escolher outra tônica ou outro desenho redefine esse ponto de partida.</li>
           <li><strong>Devagar e no clique:</strong> comece num BPM em que você não erra; suba de 2 em 2 BPM (o botão “Subir +2 BPM a cada volta” faz isso por você).</li>
           <li><strong>Cante os graus:</strong> troque os rótulos para “Graus” e fale o grau de cada nota em voz alta — é o que destrava a percepção e a transposição para qualquer tom.</li>
           <li><strong>Arpejo dentro da escala:</strong> alterne uma volta de escala completa com uma volta de arpejo na mesma posição para enxergar o acorde dentro do desenho.</li>
-          <li><strong>Passe por todos os tons:</strong> ligue o ciclo por quartas ou por quintas — a cada volta completa o tom muda sozinho e você atravessa os 12 tons sem decorar a ordem, que é a ordem real das músicas.</li>
-          <li><strong>Troque de tom sem sair da região:</strong> na tela Ciclos, o modo <strong>Por regiões</strong> escolhe, no tom novo, o desenho mais próximo de onde sua mão já estava e começa na tônica mais próxima — você atravessa os 12 tons sem pular pelo braço.</li>
-          <li><strong>Entre pela nota mais próxima:</strong> o modo <strong>Proximidade</strong> é o passo avançado: ao trocar de tom, a primeira nota é a mais perto da última que você tocou, seja qual for o grau. É assim que a troca de tom acontece numa música de verdade, sem voltar sempre à tônica.</li>
-          <li><strong>No contrabaixo:</strong> use um dedo por casa dentro de cada posição e apoie o polegar — a mesma lógica de posições e graus vale, e os arpejos são a base das linhas de acompanhamento.</li>
+          <li><strong>Passe por todos os tons:</strong> ligue o ciclo por quartas ou por quintas — a cada volta completa o tom muda sozinho e você atravessa os 12 tons sem decorar a ordem, que é a ordem real das músicas. A troca nunca corta a escala no meio e não tem pausa nem contagem entre um tom e outro: terminou a última nota da volta, a próxima já é a primeira do tom novo — inclusive apertando “Próximo tom” no meio da volta, que só agenda a troca para o fim dela.</li>
+          <li><strong>Troque de tom sem sair da região:</strong> na seção Ciclos, logo abaixo do treino, o modo <strong>Por regiões</strong> escolhe, no tom novo, o desenho mais próximo de onde sua mão já estava — e toca a escala inteira dele, da nota mais grave do shape até a mais aguda e de volta, sem começar da tônica nem deixar as notas graves para a volta seguinte. Você atravessa os 12 tons sem pular pelo braço.</li>
+          <li><strong>Entre pela nota mais próxima:</strong> o modo <strong>Proximidade</strong> é o passo avançado: quando a volta termina, procura-se a nota do tom novo mais perto da última que você tocou, seja qual for o grau, e ela entra logo em seguida, sem pausa. É assim que a troca de tom acontece numa música de verdade, sem voltar sempre à tônica.</li>
+          <li><strong>No contrabaixo:</strong> são sempre 5 posições de 5 casas cobrindo o braço, com a mesma lógica de âncoras da guitarra, e o “braço inteiro” sobe da tônica mais grave atravessando as cordas — no baixo de 4 cordas, em tons como Dó e Ré, ele vai até onde o braço de 15 casas alcança, sem pular nota. Use um dedo por casa dentro de cada posição e apoie o polegar — a mesma lógica de graus vale, e os arpejos são a base das linhas de acompanhamento.</li>
         </ul>
       </section>
     </div>
@@ -653,10 +681,98 @@
     var state = {
       instrument: "guitar",
       family: 0, scale: 0, root: 0, content: "scale", dir: "updown",
-      label: "name", position: "full", bpm: 80, sub: 2,
+      label: "name", position: "pos-C", bpm: 80, sub: 2,
       metro: true, countIn: true, advPos: false, ramp: false, volume: 0.8,
       cycle: "off", cycleStep: 0, cycleStrategy: "classic", entryAnchor: null, lastTransition: null, regionCenter: null
     };
+    /* Ponto de partida do exercício (botão Reset): o tom, o desenho/região
+       e a etapa do ciclo onde o usuário começou. Avançar de tom sozinho
+       (fim da volta ou “Próximo tom”) NÃO redefine esse ponto — só escolher
+       outra tônica, outro desenho, outro ciclo ou outro instrumento. */
+    var startPoint = null;
+    /* Troca de tom sem contagem nem pausa: terminou a última nota da
+       volta, a próxima nota já é a primeira do tom novo, no passo
+       seguinte do metrônomo. queuedNextKey é só o aviso visual do
+       “Próximo tom” apertado durante a reprodução — a troca continua
+       acontecendo no fim da volta, nunca no meio da escala. */
+    var queuedNextKey = false;
+    /* ============ Configurações salvas (localStorage) ============
+       Toda mudança de configuração é gravada na hora; ao abrir o app,
+       a última configuração volta e o treino continua de onde parou. */
+    var SETTINGS_KEY = "treino-de-escalas-config-v1";
+    function saveSettings() {
+      try {
+        if (!window.localStorage) return;
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          instrument: state.instrument, family: state.family, scale: state.scale,
+          root: state.root, content: state.content, dir: state.dir, label: state.label,
+          position: state.position, bpm: state.bpm, sub: state.sub,
+          metro: state.metro, countIn: state.countIn, advPos: state.advPos, ramp: state.ramp,
+          volume: state.volume, cycle: state.cycle, cycleStep: state.cycleStep,
+          cycleStrategy: state.cycleStrategy, regionCenter: state.regionCenter,
+          entryAnchor: state.entryAnchor, startPoint: startPoint
+        }));
+      } catch (e) { /* sem localStorage (ex.: navegação privada): o treino segue sem salvar */ }
+    }
+    function loadSettings() {
+      var raw = null;
+      try { raw = window.localStorage && window.localStorage.getItem(SETTINGS_KEY); } catch (e) { raw = null; }
+      if (!raw) return;
+      var s = null;
+      try { s = JSON.parse(raw); } catch (e) { return; }
+      if (!s || typeof s !== "object") return;
+      function pickEnum(key, allowed) { if (allowed.indexOf(s[key]) >= 0) state[key] = s[key]; }
+      function pickBool(key) { if (typeof s[key] === "boolean") state[key] = s[key]; }
+      function pickNum(key, min, max) {
+        if (typeof s[key] === "number" && isFinite(s[key]))
+          state[key] = Math.max(min, Math.min(max, s[key]));
+      }
+      pickEnum("instrument", ["guitar", "bass4", "bass5"]);
+      pickEnum("content", ["scale", "arp3", "arp7"]);
+      pickEnum("dir", ["updown", "up", "down"]);
+      pickEnum("label", ["name", "degree"]);
+      pickEnum("cycle", ["off", "4", "5"]);
+      pickEnum("cycleStrategy", ["classic", "region", "proximity"]);
+      if (typeof s.family === "number" && FAMILIES[s.family]) {
+        state.family = Math.floor(s.family);
+        state.scale = (typeof s.scale === "number" && FAMILIES[state.family].scales[Math.floor(s.scale)])
+          ? Math.floor(s.scale) : 0;
+      }
+      if (typeof s.root === "number" && isFinite(s.root)) state.root = ((Math.floor(s.root) % 12) + 12) % 12;
+      if (typeof s.position === "string" && s.position) state.position = s.position;
+      pickNum("bpm", 40, 200); state.bpm = Math.round(state.bpm);
+      if ([1, 2, 3, 4].indexOf(s.sub) >= 0) state.sub = s.sub;
+      pickNum("volume", 0, 1);
+      if (typeof s.cycleStep === "number" && isFinite(s.cycleStep) && s.cycleStep >= 0)
+        state.cycleStep = Math.floor(s.cycleStep);
+      pickBool("metro"); pickBool("countIn"); pickBool("advPos"); pickBool("ramp");
+      state.regionCenter = (typeof s.regionCenter === "number" && isFinite(s.regionCenter))
+        ? Math.max(0, Math.min(15, s.regionCenter)) : null;
+      function validAnchor(a) {
+        return (a && typeof a === "object" &&
+          typeof a.string === "number" && typeof a.fret === "number" &&
+          typeof a.midi === "number" && typeof a.root === "number" &&
+          typeof a.positionId === "string")
+          ? { string: a.string, fret: a.fret, midi: a.midi, root: ((Math.floor(a.root) % 12) + 12) % 12, positionId: a.positionId }
+          : null;
+      }
+      state.entryAnchor = validAnchor(s.entryAnchor);
+      var sp = s.startPoint;
+      startPoint = (sp && typeof sp === "object" &&
+        typeof sp.root === "number" && isFinite(sp.root) &&
+        typeof sp.position === "string" && sp.position)
+        ? {
+            root: ((Math.floor(sp.root) % 12) + 12) % 12,
+            position: sp.position,
+            cycleStep: (typeof sp.cycleStep === "number" && isFinite(sp.cycleStep) && sp.cycleStep >= 0)
+              ? Math.floor(sp.cycleStep) : 0,
+            regionCenter: (typeof sp.regionCenter === "number" && isFinite(sp.regionCenter))
+              ? Math.max(0, Math.min(15, sp.regionCenter)) : null,
+            entryAnchor: validAnchor(sp.entryAnchor)
+          }
+        : null;
+    }
+    loadSettings();
     var lastPlayedNote = null; /* última nota tocada/mostrada: âncora da proximidade */
     function inst() { return INSTRUMENTS[state.instrument]; }
     function openMidi(s) { return inst().open[s]; }
@@ -723,42 +839,68 @@
     }
     function positionsFor(rootPc) {
       if (inst().caged) {
+        /* Desenhos CAGED refeitos e conferidos nota a nota.
+           Cada forma é uma janela de 5 casas em volta da sua tônica-âncora:
+             Forma C: tônica na 5ª corda na última casa da janela (R5−4 … R5)
+             Forma A: tônica na 5ª corda na 2ª casa da janela   (R5−1 … R5+3)
+             Forma G: tônica na 6ª corda na última casa da janela (R6−4 … R6)
+             Forma E: tônica na 6ª corda na 2ª casa da janela   (R6−1 … R6+3)
+             Forma D: tônica na 4ª corda na 2ª casa da janela   (R4−1 … R4+3)
+           Em Sol maior, subindo o braço: E casas 2–6, D 4–8, C 6–10,
+           A 9–13 e G 11–15 — a tabela clássica das 5 posições
+           (fretwizard.net/major-scale), transposta para os 12 tons.
+           As 5 casas são o ponto crucial: com janela de 4 casas, a altura
+           entre o fim de uma corda e o começo da próxima fica fora do
+           desenho e a sequência pula uma nota da escala — era o erro da
+           Forma G (em Sol, casas 0–3, pulava o Fá♯ entre o Mi da corda Ré
+           e o Sol da corda Sol). Com 5 casas, a cobertura de alturas de
+           uma corda encosta na da seguinte: nenhuma nota da escala fica
+           de fora, em nenhum tom, forma ou escala do app (a única altura
+           repetida é a da fronteira corda Sol/corda Si, tocada uma vez).
+           Se a janela cairia antes da pestana (Forma G em Sol, Forma C
+           em Dó, Forma A em Lá…), o desenho sobe uma oitava para manter
+           exatamente a mesma digitação móvel — nada de janela cortada
+           ou colada na casa 0, que deformava o shape e pulava nota. */
         var R6 = rootFretOnFor(6, rootPc), R5 = rootFretOnFor(5, rootPc), R4 = rootFretOnFor(4, rootPc);
-        while (R4 < R6) R4 += 12;
+        function shape(letter, anchorFret, back, fwd) {
+          var a = anchorFret;
+          if (a - back < 0) a += 12; /* oitava acima: mesmo desenho, sem cortar na pestana */
+          return { letter: letter, start: a - back, end: a + fwd, id: "pos-" + letter };
+        }
         var raw = [
-          { letter: "C", start: R5 - 2 },
-          { letter: "A", start: R5 - 1 },
-          { letter: "G", start: R6 - 3 },
-          { letter: "E", start: R6 - 1 },
-          { letter: "D", start: R4 - 2 }
+          shape("C", R5, 4, 0),
+          shape("A", R5, 1, 3),
+          shape("G", R6, 4, 0),
+          shape("E", R6, 1, 3),
+          shape("D", R4, 1, 3)
         ];
         var order = { C: 0, A: 1, G: 2, E: 3, D: 4 };
-        raw.forEach(function (p) {
-          p.start = Math.max(0, Math.min(11, p.start));
-          p.end = p.start + 4;
-          p.id = "pos-" + p.letter;
-        });
         raw.sort(function (a, b) { return (a.start - b.start) || (order[a.letter] - order[b.letter]); });
         return raw;
       }
-      /* Contrabaixo: 5 janelas de 5 casas ancoradas nas tônicas das cordas graves */
+      /* Contrabaixo: sempre 5 posições de 5 casas, com a mesma lógica
+         de âncoras da guitarra — tônica na última casa da janela na
+         corda mais grave e na seguinte, e tônica na 2ª casa nas três
+         cordas graves. Relativo à tônica da corda mais grave (R), as
+         janelas começam em R−4, R−1, R+1, R+3 e R+6 (normalizado para
+         o braço de 0–15), espaçadas de 2–3 casas e cobrindo o braço
+         inteiro sem repetir posição nem deixar buraco — em qualquer
+         tom, no baixo de 4 e no de 5 cordas. Como as cordas são todas
+         em quartas, a janela de 5 casas também não pula nota nenhuma. */
       var count = inst().strings;
-      var rLow = rootFretOnFor(count, rootPc), rSecond = rootFretOnFor(count - 1, rootPc);
-      var cand = [rLow - 1, rSecond - 1, rLow + 2, rSecond + 3, rLow + 5, rSecond + 6, rLow + 8];
-      var seen = {}, starts = [];
-      cand.forEach(function (st) {
-        st = Math.max(0, Math.min(11, st));
-        if (!seen[st]) { seen[st] = true; starts.push(st); }
+      var rLow = rootFretOnFor(count, rootPc);
+      var starts = [-4, -1, 1, 3, 6].map(function (off) {
+        return ((rLow + off) % 12 + 12) % 12;
       });
       starts.sort(function (a, b) { return a - b; });
-      return starts.slice(0, 5).map(function (st, i) {
+      return starts.map(function (st, i) {
         return { letter: null, start: st, end: st + 4, id: "pos-b" + i };
       });
     }
     function computePositions() { positions = positionsFor(state.root); }
     function windowCenter(p) { return (p.start + p.end) / 2; }
     function posShort(p, idx) {
-      var casas = "casas " + Math.max(1, p.start) + "–" + p.end;
+      var casas = "casas " + p.start + "–" + p.end;
       return p.letter ? "Forma " + p.letter + " · " + casas : "Posição " + (idx + 1) + " · " + casas;
     }
     /* Desenho mais próximo da região onde a mão já estava (centro da janela
@@ -794,8 +936,13 @@
       var f = lastPlayedNote ? lastPlayedNote.fret : (sequence.length ? sequence[0].fret : 5);
       return Math.max(2, Math.min(13, f)); /* centros de desenho possíveis: casas 2–13 */
     }
+    /* Entrada girada (começar no meio do desenho) é só do modo
+       proximidade. Por regiões — e no clássico — a volta é a escala
+       inteira do desenho: da nota mais grave do shape à mais aguda e
+       de volta, sem começar da tônica e sem deixar as notas graves
+       do desenho para depois. */
     function entryActive() {
-      return !!(state.entryAnchor && state.cycleStrategy !== "classic" &&
+      return !!(state.entryAnchor && state.cycleStrategy === "proximity" &&
         state.entryAnchor.root === state.root &&
         state.entryAnchor.positionId === state.position && activeWindow());
     }
@@ -817,9 +964,16 @@
       }
     }
     function visibleNotes() {
-      /* notas exibidas conforme conteúdo (escala x arpejo) */
-      var tones = state.content === "scale" ? null : chordTonePCs(state.content === "arp3" ? 3 : 4);
-      return allNotes.filter(function (n) { return !tones || tones[n.pc]; });
+      /* Só as notas que serão tocadas na sequência atual aparecem no braço.
+         Na fronteira entre a corda Sol e a corda Si, a mesma altura pode
+         existir nas duas cordas dentro da janela, mas a sequência toca
+         uma só delas — a outra não é desenhada, para o shape ficar definido. */
+      var seen = {}, out = [];
+      sequence.forEach(function (n) {
+        var k = n.string + "-" + n.fret;
+        if (!seen[k]) { seen[k] = true; out.push(n); }
+      });
+      return out;
     }
     function buildSequence() {
       var tones = state.content === "scale" ? null : chordTonePCs(state.content === "arp3" ? 3 : 4);
@@ -832,11 +986,11 @@
           if (note.fret < win.start || note.fret > win.end) return;
           var cur = byMidi[note.midi];
           if (!cur) { byMidi[note.midi] = note; return; }
-          /* mesma altura em duas cordas: na proximidade/regiões fica a
-             ocorrência mais perto da mão; no clássico, a corda mais grave */
+          /* mesma altura em duas cordas: na proximidade fica a
+             ocorrência mais perto da mão; nos outros modos, a corda
+             mais grave — o desenho canônico, igual ao clássico */
           var score = function (n) {
-            if (anchor && state.cycleStrategy === "proximity") return physDist(n, anchor);
-            if (anchor && state.cycleStrategy === "region" && n.pc === state.root) return physDist(n, anchor);
+            if (anchor) return physDist(n, anchor);
             return -n.string;
           };
           if (score(note) < score(cur)) byMidi[note.midi] = note;
@@ -844,31 +998,54 @@
         Object.keys(byMidi).forEach(function (k) { asc.push(byMidi[k]); });
         asc.sort(function (a, b) { return a.midi - b.midi; });
       } else {
-        /* braço inteiro: caminho suave a partir da tônica mais grave, 2 oitavas */
+        /* Braço inteiro: da tônica mais grave, subindo 2 oitavas num
+           caminho diagonal que atravessa as cordas (2–3 notas por corda,
+           mão deslizando aos poucos) e termina na corda mais aguda —
+           nada de subir a corda grave até a casa 15 e voltar. Quando
+           as 2 oitavas não cabem no braço de 15 casas (contrabaixo de
+           4 cordas em tons como Dó, Ré e Mi♭), a volta vai até a nota
+           mais aguda que o braço alcança, sem pular nota no caminho. */
         var lowRoot = null;
         for (i = inst().strings; i >= 1 && !lowRoot; i--) {
           for (var f = 0; f <= MAXFRET; f++) {
             if ((openMidi(i) + f) % 12 === state.root) { lowRoot = { string: i, fret: f, midi: openMidi(i) + f }; break; }
           }
         }
-        var prevFret = lowRoot.fret, used = {};
-        for (var m = lowRoot.midi; m <= lowRoot.midi + 24; m++) {
-          var best = null;
+        var endMidi = lowRoot.midi, m;
+        for (m = lowRoot.midi; m <= lowRoot.midi + 24; m++) {
+          if (pool.some(function (note) { return note.midi === m; })) endMidi = m;
+        }
+        var endNote = null;
+        pool.forEach(function (note) {
+          if (note.midi === endMidi && (!endNote || note.string < endNote.string)) endNote = note;
+        });
+        var prevNote = null;
+        for (m = lowRoot.midi; m <= endMidi; m++) {
+          var prog = endMidi > lowRoot.midi ? (m - lowRoot.midi) / (endMidi - lowRoot.midi) : 0;
+          var idealString = lowRoot.string + (endNote.string - lowRoot.string) * prog;
+          var idealFret = lowRoot.fret + (endNote.fret - lowRoot.fret) * prog;
+          var best = null, bestCost = Infinity;
           pool.forEach(function (note) {
-            if (note.midi !== m || used[note.string + "-" + note.fret]) return;
-            if (!best || Math.abs(note.fret - prevFret) < Math.abs(best.fret - prevFret)) best = note;
+            if (note.midi !== m) return;
+            var cost = Math.abs(note.string - idealString) * 2.2 +
+                       Math.abs(note.fret - idealFret) * 0.9;
+            if (prevNote) {
+              cost += Math.abs(note.fret - prevNote.fret) * 0.35;
+              if (note.string > prevNote.string) cost += (note.string - prevNote.string) * 3;
+            }
+            if (cost < bestCost) { bestCost = cost; best = note; }
           });
-          if (best) { asc.push(best); used[best.string + "-" + best.fret] = true; prevFret = best.fret; }
+          if (best) { asc.push(best); prevNote = best; }
         }
       }
-      /* Entrada da volta: clássico começa do início; por regiões, na tônica
-         mais próxima da mão; por proximidade, na nota mais próxima da última
-         tocada (qualquer grau). A volta gira a partir da entrada e retorna a ela. */
+      /* Entrada da volta: clássico e por regiões começam da nota mais
+         grave do desenho e tocam a escala inteira (sobe até a mais
+         aguda e desce completa de volta). Só a proximidade gira a
+         volta para entrar na nota mais próxima da última tocada. */
       var entryIdx = 0, rotated = false;
       if (anchor && asc.length) {
         var bestD = Infinity;
         asc.forEach(function (n, idx) {
-          if (state.cycleStrategy === "region" && n.pc !== state.root) return;
           var d = physDist(n, anchor);
           if (d < bestD) { bestD = d; entryIdx = idx; }
         });
@@ -976,18 +1153,13 @@
       noteEls = {};
       var vis = visibleNotes();
       vis.forEach(function (n) {
-        var g = el("g", { "class": "note" + (n.pc === state.root ? " root" : "") });
+        /* toda nota desenhada é nota tocada, e todas têm a mesma cara —
+           inclusive a tônica, que só pinta quando a escala passa por ela */
+        var g = el("g", { "class": "note inwin" });
         g.setAttribute("data-key", n.string + "-" + n.fret);
-        var inWin = !win || (n.fret >= win.start && n.fret <= win.end);
         var baseR = count <= 4 ? 17.5 : 15.2;
-        if (win && inWin) {
-          /* nota do desenho ativo: halo verde atrás e bolha maior */
-          g.setAttribute("class", g.getAttribute("class") + " inwin");
-          g.appendChild(el("circle", { "class": "halo", cx: cellX(n.fret), cy: stringY(n.string), r: baseR + 5.5 }));
-        } else if (!inWin) {
-          g.setAttribute("class", g.getAttribute("class") + " dim");
-        }
-        var c = el("circle", { "class": "face", cx: cellX(n.fret), cy: stringY(n.string), r: win && inWin ? baseR * 1.12 : baseR });
+        g.appendChild(el("circle", { "class": "halo", cx: cellX(n.fret), cy: stringY(n.string), r: baseR + 5.5 }));
+        var c = el("circle", { "class": "face", cx: cellX(n.fret), cy: stringY(n.string), r: baseR * 1.12 });
         var label = state.label === "name" ? noteName(n.pc) : DEGREE[(n.pc - state.root + 12) % 12];
         var tx = el("text", { x: cellX(n.fret), y: stringY(n.string) + 4.2, "text-anchor": "middle", "font-size": label.length > 1 ? 10.5 : 12.5 });
         tx.textContent = label;
@@ -1042,7 +1214,7 @@
           ? "Forma " + win.letter + " · posição " + (idx + 1) + " de " + positions.length
           : "Posição " + (idx + 1) + " de " + positions.length;
         $("posSub").innerHTML = "Tônica <strong>" + noteName(state.root) + "</strong> · " + sc.name +
-          " · casas <strong>" + Math.max(1, win.start) + "–" + win.end + "</strong> · " + inst().label.toLowerCase();
+          " · casas <strong>" + win.start + "–" + win.end + "</strong> · " + inst().label.toLowerCase();
         positions.forEach(function (p, i) {
           var d = document.createElement("i");
           if (i === idx) d.className = "on";
@@ -1084,7 +1256,6 @@
           if (!cur) { byMidi[midi] = note; continue; }
           var score = function (n) {
             if (anchor && state.cycleStrategy === "proximity") return physDist(n, anchor);
-            if (anchor && state.cycleStrategy === "region" && n.pc === nextRoot) return physDist(n, anchor);
             return -n.string;
           };
           if (score(note) < score(cur)) byMidi[midi] = note;
@@ -1093,10 +1264,10 @@
       var asc = Object.keys(byMidi).map(function (k) { return byMidi[k]; })
         .sort(function (a, b) { return a.midi - b.midi; });
       if (!asc.length) return null;
-      if (state.cycleStrategy === "classic" || !anchor) return asc[0];
+      /* clássico e por regiões: entrada na nota mais grave do desenho */
+      if (state.cycleStrategy !== "proximity" || !anchor) return asc[0];
       var best = null, bestD = Infinity;
       asc.forEach(function (n) {
-        if (state.cycleStrategy === "region" && n.pc !== nextRoot) return;
         var d = physDist(n, anchor);
         if (d < bestD) { bestD = d; best = n; }
       });
@@ -1162,13 +1333,21 @@
       for (i = 0; i < 12; i++) { seqNames.push(nameForPc(pc)); pc = (pc + iv) % 12; }
       var visited = (state.cycleStep % 12) + 1;
       note.hidden = false;
-      note.innerHTML = "A cada volta completa, o tom sobe uma " + word + " sozinho. Ordem a partir de agora: <strong>" +
+      note.innerHTML = "A cada volta completa o tom sobe uma " + word +
+        " sozinho, <strong>sem pausa nem contagem</strong> entre um tom e outro: a primeira nota do tom novo entra logo em seguida à última do anterior, nunca no meio da escala. Ordem a partir de agora: <strong>" +
         seqNames.join(" → ") + "</strong> → e volta ao início, passando pelos 12 tons.";
       line.hidden = false;
       line.textContent = "Ciclo de " + word + "s · " + strategyLabel() + " · tom " + visited + " de 12 · próximo: " + nameForPc(state.root + iv);
       btn.hidden = false;
-      btn.textContent = "Próximo tom: " + nameForPc(state.root + iv) + " (" + word + " ↑)";
-      if (quick) { quick.hidden = false; quick.textContent = "Próximo tom · " + nameForPc(state.root + iv); }
+      btn.textContent = queuedNextKey
+        ? "Troca no fim desta escala: " + nameForPc(state.root + iv) + ""
+        : "Próximo tom: " + nameForPc(state.root + iv) + " (" + word + " ↑)";
+      if (quick) {
+        quick.hidden = false;
+        quick.textContent = queuedNextKey
+          ? "Troca no fim da escala · " + nameForPc(state.root + iv)
+          : "Próximo tom · " + nameForPc(state.root + iv);
+      }
       if (pvBody) {
         var pv = previewNext();
         if (pv && pv.entry) {
@@ -1181,25 +1360,25 @@
                 " da região escolhida (casa " + pv.refCenter + "), o desenho mais próximo dela";
           }
           var entryWhy = state.cycleStrategy === "proximity" ? "nota mais próxima da última tocada"
-            : state.cycleStrategy === "region" ? "tônica mais próxima da sua mão"
-            : pv.chosen ? "início padrão do desenho" : "tônica mais grave do braço";
+            : state.cycleStrategy === "region" ? "nota mais grave do desenho — a escala inteira desde lá de cima"
+            : pv.chosen ? "nota mais grave do desenho" : "tônica mais grave do braço";
           pvBody.innerHTML =
             "<strong>" + noteName(state.root) + " → " + nameForPc(pv.nextRoot) + "</strong> · " + word + " acima<br />" +
             "Desenho: <strong>" + (pv.chosen ? posShort(pv.chosen, pv.chosenIdx) : "Braço inteiro") + "</strong> · " + regionTxt + "<br />" +
             "Entrada: <strong>" + nameForPc(pv.entry.pc) + "</strong> · corda " + pv.entry.string +
             " · casa " + pv.entry.fret + " · " + entryWhy;
           if (pvHint) pvHint.textContent = (typeof playing !== "undefined" && playing)
-            ? "Prévia do fim desta volta. Apertar “Próximo tom” agora entra pela nota mais próxima da que está soando."
-            : "Prévia se você avançar agora, a partir de onde sua mão está. Tocando, a troca acontece sozinha no fim de cada volta.";
+            ? "Prévia da próxima troca: ela acontece no fim desta volta, sem pausa nem contagem — a primeira nota do tom novo entra logo depois da última desta escala. Apertar “Próximo tom” agora só confirma essa troca — nunca corta a escala no meio."
+            : "Prévia se você avançar agora, a partir de onde sua mão está. Tocando, a troca acontece sozinha no fim de cada volta, sem pausa entre um tom e outro.";
         }
       }
     }
     /* Avança o tom pelo ciclo aplicando a estratégia escolhida.
        source "auto" = fim da volta (âncora: última nota da volta);
        "manual" = botão Próximo tom (âncora: última nota tocada, ou a entrada). */
-    function advanceKey(source) {
+    function advanceKey(source, anchorOverride) {
       var anchorNote = source === "auto"
-        ? sequence[sequence.length - 1]
+        ? (anchorOverride || sequence[sequence.length - 1])
         : (lastPlayedNote || sequence[0] || null);
       var anchor = anchorNote
         ? { string: anchorNote.string, fret: anchorNote.fret, midi: anchorNote.midi } : null;
@@ -1217,7 +1396,10 @@
         chosen = closestPosition(positions, state.regionCenter, prevLetter);
         if (chosen) {
           state.position = chosen.id;
-          state.entryAnchor = anchor
+          /* por regiões não há entrada girada: a escala nova começa da
+             nota mais grave do desenho e é tocada inteira. A âncora de
+             entrada é só da proximidade. */
+          state.entryAnchor = (state.cycleStrategy === "proximity" && anchor)
             ? { string: anchor.string, fret: anchor.fret, midi: anchor.midi, root: state.root, positionId: chosen.id }
             : null;
         }
@@ -1251,6 +1433,32 @@
       $("infoArp").appendChild(p);
     }
 
+    /* ============ Ponto de partida (botão Reset) ============ */
+    function cloneAnchor(a) {
+      return a ? { string: a.string, fret: a.fret, midi: a.midi, root: a.root, positionId: a.positionId } : null;
+    }
+    function captureStartPoint() {
+      startPoint = {
+        root: state.root, position: state.position, cycleStep: state.cycleStep,
+        regionCenter: state.regionCenter, entryAnchor: cloneAnchor(state.entryAnchor)
+      };
+      updateResetBtn();
+    }
+    function updateResetBtn() {
+      var btn = $("resetBtn"), lab = $("resetRoot");
+      if (!btn || !lab) return;
+      if (!startPoint) { lab.textContent = ""; return; }
+      lab.textContent = "· " + nameForPc(startPoint.root);
+      var shapeTxt = startPoint.position === "full" ? "braço inteiro"
+        : startPoint.position.indexOf("pos-") === 0 && startPoint.position.length === 5
+          ? "Forma " + startPoint.position.charAt(4) : "posição escolhida";
+      var cycleTxt = state.cycle === "off" ? ""
+        : ", ciclo de " + (state.cycle === "4" ? "quartas" : "quintas") +
+          " no tom " + ((startPoint.cycleStep % 12) + 1) + " de 12";
+      btn.title = "Voltar ao ponto de partida: " + nameForPc(startPoint.root) + ", " + shapeTxt + cycleTxt;
+      btn.setAttribute("aria-label", "Reset: " + btn.title);
+    }
+
     /* ============ Controles ============ */
     function buildFamilyOptions() {
       var sel = $("familySel"); sel.innerHTML = "";
@@ -1272,7 +1480,11 @@
         var b = document.createElement("button");
         b.type = "button"; b.className = "chip"; b.textContent = r.label;
         b.setAttribute("aria-pressed", r.pc === state.root ? "true" : "false");
-        b.addEventListener("click", function () { state.root = r.pc; state.cycleStep = 0; state.entryAnchor = null; refresh(true); });
+        b.addEventListener("click", function () {
+          state.root = r.pc; state.cycleStep = 0; state.entryAnchor = null;
+          captureStartPoint(); /* tônica escolhida na mão = novo ponto de partida */
+          refresh(true);
+        });
         box.appendChild(b);
       });
     }
@@ -1281,14 +1493,22 @@
       var full = document.createElement("button");
       full.type = "button"; full.className = "chip"; full.textContent = "Braço inteiro";
       full.setAttribute("aria-pressed", state.position === "full" ? "true" : "false");
-      full.addEventListener("click", function () { state.position = "full"; state.entryAnchor = null; state.regionCenter = null; refresh(true); });
+      full.addEventListener("click", function () {
+        state.position = "full"; state.entryAnchor = null; state.regionCenter = null;
+        captureStartPoint(); refresh(true);
+      });
       box.appendChild(full);
       positions.forEach(function (p, i) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "chip";
-        b.innerHTML = posTitle(p, i) + " <small>casas " + Math.max(1, p.start) + "–" + p.end + "</small>";
+        b.innerHTML = posTitle(p, i) + " <small>casas " + p.start + "–" + p.end + "</small>";
         b.setAttribute("aria-pressed", state.position === p.id ? "true" : "false");
-        b.addEventListener("click", function () { state.position = p.id; state.entryAnchor = null; if (state.cycleStrategy !== "classic") state.regionCenter = windowCenter(p); refresh(true); });
+        b.addEventListener("click", function () {
+          state.position = p.id; state.entryAnchor = null;
+          if (state.cycleStrategy !== "classic") state.regionCenter = windowCenter(p);
+          captureStartPoint(); /* desenho escolhido na mão = novo ponto de partida */
+          refresh(true);
+        });
         box.appendChild(b);
       });
     }
@@ -1310,12 +1530,14 @@
       b.addEventListener("click", function () {
         state[key] = !state[key];
         b.setAttribute("aria-pressed", state[key] ? "true" : "false");
+        saveSettings();
       });
     }
     function setBpm(v) {
       state.bpm = Math.max(40, Math.min(200, Math.round(v)));
       $("bpmRange").value = state.bpm;
       $("bpmVal").textContent = state.bpm;
+      saveSettings();
     }
     function refresh(rebuildSeq) {
       state.lastTransition = null;
@@ -1328,6 +1550,7 @@
       drawBoard();
       updateInfo();
       if (rebuildSeq && typeof playing !== "undefined" && playing) restartSequence();
+      saveSettings();
       /* depois do layout, rola o braço até a posição ficar centralizada */
       if (window.requestAnimationFrame) requestAnimationFrame(function () { centerOnWindow(); });
     }
@@ -1343,10 +1566,21 @@
       drawBoard();
       updateInfo();
       if (resetIdx && typeof playing !== "undefined" && playing) noteIdx = 0;
+      saveSettings();
       if (window.requestAnimationFrame) requestAnimationFrame(function () { centerOnWindow(); });
     }
     function manualNextKey() {
       if (state.cycle === "off") return;
+      /* Tocando, “Próximo tom” não corta a escala: a troca acontece no
+         fim desta volta, sem pausa nem contagem, como já aconteceria
+         sozinha pelo ciclo. Apertar de novo não agenda uma segunda. */
+      if (typeof playing !== "undefined" && playing) {
+        if (!queuedNextKey) {
+          queuedNextKey = true;
+          updateCycleUI();
+        }
+        return;
+      }
       var info = advanceKey("manual");
       refreshInPlace(true);
       finishTransition(info);
@@ -1356,7 +1590,7 @@
         nn.textContent = noteName(entry.pc); nn.classList.remove("idle");
         $("nowMeta").innerHTML = "<strong>Novo tom: " + noteName(state.root) + ".</strong> " +
           (state.cycleStrategy === "proximity" ? "Entrada pela nota mais próxima da sua mão"
-            : state.cycleStrategy === "region" ? "Mesma região, entrada na tônica mais próxima"
+            : state.cycleStrategy === "region" ? "Mesma região, escala inteira desde a nota mais grave do desenho"
             : "Mesmo desenho no tom novo") +
           " — corda <strong>" + entry.string + "</strong>, casa <strong>" + entry.fret + "</strong>. Aperte <strong>Tocar</strong>.";
       }
@@ -1380,6 +1614,7 @@
           });
           $("posLab").textContent = inst().caged ? "Posição · sistema CAGED" : "Posição no braço";
           pluckCache = {};
+          captureStartPoint(); /* outro instrumento: o exercício recomeça daqui */
           refresh(true);
         });
       });
@@ -1390,6 +1625,7 @@
         b.addEventListener("click", function () {
           state.cycle = b.getAttribute("data-v");
           state.cycleStep = 0;
+          if (state.cycle === "off") queuedNextKey = false; /* sem ciclo, sem troca agendada */
           Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) {
             x.setAttribute("aria-pressed", x === b ? "true" : "false");
           });
@@ -1401,6 +1637,8 @@
           } else {
             updateCycleUI();
           }
+          captureStartPoint(); /* ligar/trocar o ciclo aqui = ponto de partida do exercício */
+          saveSettings();
         });
       });
       $("nextKeyBtn").addEventListener("click", manualNextKey);
@@ -1415,12 +1653,19 @@
           state.cycleStrategy = b.getAttribute("data-v");
           if (wasClassic && state.cycleStrategy !== "classic")
             state.regionCenter = currentRegionCenter();
-          if (state.cycleStrategy === "classic") state.entryAnchor = null;
+          if (state.cycleStrategy !== "proximity") {
+            state.entryAnchor = null;
+            if (startPoint) startPoint.entryAnchor = null;
+          }
+          /* trocar o modo de troca não muda o ponto de partida (tom/desenho/
+             etapa), só a região de referência que o Reset deve restaurar */
+          if (startPoint) startPoint.regionCenter = state.regionCenter;
+          updateResetBtn();
           Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) {
             x.setAttribute("aria-pressed", x === b ? "true" : "false");
           });
           /* se já houve uma troca, a entrada desta volta se recalcula
-             (tônica mais próxima x nota mais próxima) sem parar de tocar */
+             (nota mais grave do desenho x nota mais próxima) sem parar de tocar */
           refreshInPlace(false);
         });
       });
@@ -1437,9 +1682,21 @@
         panel.hidden = panel.id !== "panel-" + name;
       });
       window.scrollTo(0, 0);
-      if (name === "treinar" && window.requestAnimationFrame)
-        requestAnimationFrame(function () { centerOnWindow(); });
-      if (name === "ciclos") updateCycleUI(); /* prévia fresca ao abrir a tela */
+      if (name === "treinar") {
+        updateCycleUI(); /* prévia da próxima troca fresca ao voltar */
+        if (window.requestAnimationFrame)
+          requestAnimationFrame(function () { centerOnWindow(); });
+      }
+    }
+    /* Ajustes e ciclos moram na própria tela Treinar, logo abaixo do braço:
+       o atalho só rola até eles, sem trocar de tela. */
+    function scrollToSection(id) {
+      var target = $(id);
+      if (!target) return;
+      if ($("panel-treinar").hidden) switchTab("treinar", false);
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+      catch (e) { target.scrollIntoView(); }
     }
     (function wireTabs() {
       var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabbar button[data-tab]"));
@@ -1452,7 +1709,7 @@
           if (next) { e.preventDefault(); switchTab(next.getAttribute("data-tab"), true); }
         });
       });
-      $("summaryPill").addEventListener("click", function () { switchTab("escala", false); });
+      $("summaryPill").addEventListener("click", function () { scrollToSection("ajustesTreino"); });
     })();
     segWire("contentSeg", "content");
     segWire("dirSeg", "dir");
@@ -1468,6 +1725,11 @@
     $("volRange").addEventListener("input", function () {
       state.volume = this.value / 100;
       if (masterGain) masterGain.gain.value = state.volume * 0.9;
+      saveSettings();
+    });
+    window.addEventListener("pagehide", saveSettings);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") saveSettings();
     });
     document.addEventListener("keydown", function (e) {
       if (e.code === "Space" && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) {
@@ -1542,9 +1804,14 @@
     var playing = false, stepIdx = 0, noteIdx = 0, nextTime = 0, schedTimer = null, rafId = null;
     var countStepsLeft = 0, beatCounter = 0, events = [];
     function stepDur() { return (60 / state.bpm) / state.sub; }
+    /* O compasso tem 4 tempos; stepIdx conta as subdivisões desde o
+       início (a contagem de entrada ocupa exatamente 1 compasso) e só
+       serve para o clique acentuado do metrônomo. A troca de tom NÃO
+       espera o compasso: sem contagem nem pausa entre um tom e outro. */
     function scheduleStep(t) {
-      var onBeat = (stepIdx % state.sub) === 0;
-      var beat = onBeat ? (beatCounter % 4) : null;
+      var posInBar = stepIdx % (4 * state.sub);
+      var onBeat = (posInBar % state.sub) === 0;
+      var beat = onBeat ? Math.floor(posInBar / state.sub) : null;
       if (countStepsLeft > 0) {
         if (onBeat) { playClick(t, beat === 0); events.push({ time: t, count: true, beat: beat }); beatCounter++; }
         countStepsLeft--; stepIdx++;
@@ -1553,20 +1820,34 @@
       if (onBeat) { if (state.metro) playClick(t, beat === 0); beatCounter++; }
       if (sequence.length) {
         var note = sequence[noteIdx % sequence.length];
-        playPluck(note.midi, t, note.pc === state.root ? 0.95 : 0.8);
-        events.push({ time: t, note: note, idx: noteIdx % sequence.length, beat: beat });
+        playPluck(note.midi, t, 0.85); /* tônica sem destaque: mesmo volume das outras */
+        /* root/seqLen fotografados: o grau e o progresso desta nota são
+           os do tom dela, mesmo com a troca já preparada no passo seguinte */
+        events.push({ time: t, note: note, idx: noteIdx % sequence.length, beat: beat, root: state.root, seqLen: sequence.length, name: noteName(note.pc) });
         noteIdx++;
-        if (noteIdx % sequence.length === 0) onWrap();
+        if (noteIdx % sequence.length === 0) {
+          /* Fim da volta: troca agora, sem esperar compasso nenhum. O
+             próximo passo agendado já é a primeira nota do tom novo —
+             por regiões, a nota mais grave do desenho, com a escala
+             inteira pela frente. A última nota tocada vai junto como
+             referência da proximidade. */
+          queuedNextKey = false;
+          onWrap({ string: note.string, fret: note.fret, midi: note.midi });
+        }
       }
       stepIdx++;
     }
-    function onWrap() {
+    /* Aplica o fim da volta, no ato: é aqui que a estratégia procura o
+       desenho do tom novo (por regiões, o mais próximo da região, para
+       tocar a escala inteira desde a nota mais grave; na proximidade,
+       a entrada é a nota mais próxima da última tocada). */
+    function onWrap(lastNote) {
       if (state.ramp) setBpm(state.bpm + 2);
       var changed = false, info = null;
       if (state.cycle !== "off") {
         /* ciclo de quartas/quintas: o tom avança sozinho a cada volta,
            no desenho e na entrada que a estratégia escolhida mandar */
-        info = advanceKey("auto");
+        info = advanceKey("auto", lastNote);
         changed = true;
       }
       if (state.advPos && positions.length &&
@@ -1581,9 +1862,10 @@
         buildAllNotes(); buildRootChips(); buildPosChips();
         buildSequence(); drawBoard(); updateInfo();
         if (info) { finishTransition(info); updateCycleUI(); }
-        noteIdx = 0; /* a próxima nota já é a entrada do tom novo */
         centerOnWindow();
       }
+      noteIdx = 0; /* o próximo passo já é a primeira nota da volta nova */
+      if (changed) saveSettings(); /* tom/posição novos já ficam salvos para retomar */
     }
     function scheduler() {
       while (nextTime < actx.currentTime + 0.14) { scheduleStep(nextTime); nextTime += stepDur(); }
@@ -1596,7 +1878,7 @@
       if (events.length > 24) events.splice(0, events.length - 24);
       if (ev) {
         setBeatDot(ev.count ? ev.beat : (ev.beat !== undefined ? ev.beat : null), ev.count);
-        if (ev.note) showNow(ev.note, ev.idx);
+        if (ev.note) showNow(ev.note, ev.idx, ev);
       }
       rafId = requestAnimationFrame(highlightLoop);
     }
@@ -1606,23 +1888,35 @@
       if (isCount) $("nowMeta").innerHTML = "<strong>Contagem de entrada…</strong> prepare a mão na posição.";
     }
     var lastKey = null;
-    function showNow(n, idx) {
+    function clearPainted() {
+      for (var k in noteEls) noteEls[k].classList.remove("done", "now");
+    }
+    function showNow(n, idx, snap) {
       lastPlayedNote = { string: n.string, fret: n.fret, midi: n.midi, pc: n.pc };
       var key = n.string + "-" + n.fret;
       var changedNote = key !== lastKey;
+      /* nova volta: limpa a pintura e começa a pintar de novo conforme sobe */
+      if (idx === 0) clearPainted();
       if (lastKey && noteEls[lastKey]) noteEls[lastKey].classList.remove("now");
-      if (noteEls[key]) noteEls[key].classList.add("now");
+      if (noteEls[key]) {
+        noteEls[key].classList.add("now");
+        /* tocada na sequência: fica pintada de verde (a tônica também,
+           só quando a escala passa por ela). Toque de prévia não pinta. */
+        if (idx !== null && idx !== undefined) noteEls[key].classList.add("done");
+      }
       lastKey = key;
       if (changedNote) followNote(n); /* mantém a nota tocando visível no braço */
       var nn = $("nowNote");
-      nn.textContent = noteName(n.pc); nn.classList.remove("idle");
+      nn.textContent = snap && snap.name ? snap.name : noteName(n.pc); nn.classList.remove("idle");
       var freq = 440 * Math.pow(2, (n.midi - 69) / 12);
+      var rootPc = snap && snap.root !== undefined ? snap.root : state.root;
       $("nowMeta").innerHTML =
-        "grau <strong>" + DEGREE[(n.pc - state.root + 12) % 12] + "</strong> · corda <strong>" + n.string + "</strong> · " +
+        "grau <strong>" + DEGREE[(n.pc - rootPc + 12) % 12] + "</strong> · corda <strong>" + n.string + "</strong> · " +
         (n.fret === 0 ? "corda solta" : "casa <strong>" + n.fret + "</strong>") +
         " · <span class='mono'>" + freq.toFixed(0) + " Hz</span>";
-      if (idx !== null && idx !== undefined && sequence.length)
-        $("progFill").style.width = (((idx + 1) / sequence.length) * 100).toFixed(1) + "%";
+      var seqLen = snap && snap.seqLen ? snap.seqLen : sequence.length;
+      if (idx !== null && idx !== undefined && seqLen)
+        $("progFill").style.width = (((idx + 1) / seqLen) * 100).toFixed(1) + "%";
     }
     var wakeLock = null;
     function keepScreenOn(on) {
@@ -1637,6 +1931,8 @@
       ensureAudio();
       keepScreenOn(true);
       playing = true; stepIdx = 0; noteIdx = 0; beatCounter = 0; events = [];
+      queuedNextKey = false;
+      clearPainted(); lastKey = null;
       countStepsLeft = state.countIn ? 4 * state.sub : 0;
       nextTime = actx.currentTime + 0.06;
       $("playLabel").textContent = "Parar";
@@ -1645,27 +1941,83 @@
     }
     function stopPlay() {
       playing = false;
+      queuedNextKey = false; /* parar cancela o aviso de troca no fim da escala */
+      updateCycleUI();
       keepScreenOn(false);
       if (schedTimer) clearTimeout(schedTimer);
       if (rafId) cancelAnimationFrame(rafId);
-      if (lastKey && noteEls[lastKey]) noteEls[lastKey].classList.remove("now");
+      clearPainted();
       lastKey = null;
       setBeatDot(null, false);
       $("playLabel").textContent = "Tocar";
       $("playIcon").innerHTML = "<path d='M7 4.5v15l13-7.5z'/>";
       var nn = $("nowNote"); nn.textContent = "—"; nn.classList.add("idle");
-      $("nowMeta").innerHTML = "Aperte <strong>Tocar</strong> e acompanhe com seu instrumento.<br />As notas da posição escolhida acendem no braço.";
+      $("nowMeta").innerHTML = "Aperte <strong>Tocar</strong> e acompanhe com seu instrumento.<br />Só as notas que serão tocadas aparecem no braço — e pintam conforme você sobe.";
       $("progFill").style.width = "0%";
     }
     function restartSequence() { if (playing) { stopPlay(); startPlay(); } }
     function togglePlay() { playing ? stopPlay() : startPlay(); }
     $("playBtn").addEventListener("click", togglePlay);
+    /* Reset: volta ao ponto de partida do exercício — tom, desenho/região
+       e etapa do ciclo onde o usuário começou — sem precisar rolar a página
+       e clicar na tônica de novo. Se estava tocando, recomeça a tocar dali
+       (com a contagem de entrada, se ligada, para reposicionar a mão);
+       se estava parado, deixa tudo pronto no início. Escala, BPM e os
+       demais ajustes atuais são mantidos. */
+    function resetExercise() {
+      if (!startPoint) captureStartPoint();
+      var wasPlaying = playing;
+      if (wasPlaying) stopPlay();
+      state.root = startPoint.root;
+      state.position = startPoint.position;
+      state.cycleStep = startPoint.cycleStep;
+      state.regionCenter = startPoint.regionCenter;
+      state.entryAnchor = cloneAnchor(startPoint.entryAnchor);
+      state.lastTransition = null;
+      lastPlayedNote = null;
+      refreshInPlace(false);
+      updateResetBtn();
+      scrollToSection("palcoTreino");
+      if (wasPlaying) {
+        startPlay();
+      } else if (sequence.length) {
+        var entry = sequence[0], nn = $("nowNote"), win = activeWindow();
+        nn.textContent = noteName(entry.pc); nn.classList.remove("idle");
+        $("nowMeta").innerHTML = "<strong>De volta ao início: " + noteName(state.root) + "</strong> · " +
+          (win ? posShort(win, positions.indexOf(win)) : "braço inteiro") +
+          (state.cycle === "off" ? "" : " · ciclo de " + (state.cycle === "4" ? "quartas" : "quintas") +
+            ", tom " + ((state.cycleStep % 12) + 1) + " de 12") +
+          ". Aperte <strong>Tocar</strong> para recomeçar.";
+      }
+    }
+    $("resetBtn").addEventListener("click", resetExercise);
 
     /* ============ Início ============ */
+    /* Reflete nos controles a configuração restaurada do localStorage,
+       para o app abrir exatamente no treino que estava sendo feito. */
+    function syncSeg(id, value) {
+      Array.prototype.forEach.call($(id).querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-v") === String(value) ? "true" : "false");
+      });
+    }
+    syncSeg("instSeg", state.instrument);
+    syncSeg("contentSeg", state.content);
+    syncSeg("dirSeg", state.dir);
+    syncSeg("labelSeg", state.label);
+    syncSeg("subSeg", state.sub);
+    syncSeg("cycleSeg", state.cycle);
+    syncSeg("strategySeg", state.cycleStrategy);
+    $("posLab").textContent = inst().caged ? "Posição · sistema CAGED" : "Posição no braço";
+    $("volRange").value = Math.round(state.volume * 100);
     buildFamilyOptions();
     buildScaleOptions();
-    setBpm(80);
+    setBpm(state.bpm);
     refresh(true);
+    /* Sem ponto de partida salvo, o exercício começa da configuração
+       restaurada; com um salvo, o Reset continua voltando a ele mesmo
+       depois de fechar e reabrir o app no meio do ciclo. */
+    if (!startPoint) { captureStartPoint(); saveSettings(); }
+    else updateResetBtn();
     </script>
 
     <script>
